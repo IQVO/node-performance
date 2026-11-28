@@ -1,0 +1,20 @@
+{
+  "name": "com.retailnetwork.partner/node-performance",
+  "version": "0.1.8",
+  "title": "Node Performance MCP",
+  "description": "Measures every node against what it declared and what was asked of it: acknowledgement latency, rejections, on-time handover against requiredShipBy, promise-kept rate and inventory feed freshness, over rolling windows, and grades the node.",
+  "websiteUrl": "https://iqvo.github.io/node-performance/",
+  "repository": {
+    "url": "https://github.com/IQVO/node-performance",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "http://localhost:8010/api/mcp/node-performance",
+      "protocolVersions": [
+        "2025-11-25"
+      ]
+    }
+  ]
+}

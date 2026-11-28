@@ -1,0 +1,64 @@
+{
+  "supportedInterfaces": [
+    {
+      "url": "http://node-performance-a2a.warehouse-systems.svc.cluster.local:8093/",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "pushNotifications": false,
+    "streaming": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "description": "Node Performance agent for the retail network (read-only): answers how a node is performing, from the two scorecards (7-day and 30-day window) this context grades from observed facts only (on-time handover, acknowledgement latency, rejections, expiry, promise-kept rate and inventory feed freshness), and which nodes currently sit at a given grade (A, B, C, D or PROVISIONAL below 50 observations). It never changes data: observations are recorded by the event consumers and grades are computed by the service itself.",
+  "name": "node-performance",
+  "provider": {
+    "organization": "IQVO",
+    "url": "https://github.com/IQVO/node-performance"
+  },
+  "skills": [
+    {
+      "description": "Read both scorecards of one node by nodeId: the 7-day and the 30-day window, in that order, each with its state (PROVISIONAL or GRADED), its grade (A, B, C, D, or PROVISIONAL below the observation minimum of 50), its metrics (onTimeHandoverRate, lateAckRate, rejectRate, expiryRate, promiseKeptRate, feedFreshnessP95Minutes, observations) and computedAt, omitted before the first recompute. Answers a 404 problem for a node nothing was observed about and a 422 problem for a malformed nodeId. Persists nothing.",
+      "examples": [
+        "{\"skill\":\"node_performance\",\"arguments\":{\"nodeId\":\"N-0042\"}}"
+      ],
+      "id": "node_performance",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "How is this node performing",
+      "tags": [
+        "node-performance",
+        "scorecard",
+        "read"
+      ]
+    },
+    {
+      "description": "List the scorecards whose current grade matches, ordered by scorecardId ascending, one page at a time: grade is required (A, B, C, D or PROVISIONAL); the window filter (7d or 30d), the page size (limit, 1..500, default 100) and the cursor are optional. Pass the returned nextCursor as after to get the next page; it is absent on the last page. Answers a 422 problem for a bad grade, window, limit or cursor. Persists nothing.",
+      "examples": [
+        "{\"skill\":\"nodes_by_grade\",\"arguments\":{\"grade\":\"D\"}}",
+        "{\"skill\":\"nodes_by_grade\",\"arguments\":{\"grade\":\"A\",\"window\":\"7d\",\"limit\":50}}"
+      ],
+      "id": "nodes_by_grade",
+      "inputModes": [
+        "application/json"
+      ],
+      "name": "Which nodes sit at this grade",
+      "tags": [
+        "node-performance",
+        "scorecard",
+        "grade",
+        "read"
+      ]
+    }
+  ],
+  "version": "8b3fb28-arm64"
+}

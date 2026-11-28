@@ -1,0 +1,238 @@
+{
+  "apiVersion": "warehouse/mcp-primitives/v1",
+  "server": "com.retailnetwork.partner/node-performance",
+  "tools": [
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read both scorecards of a node: the 7-day and the 30-day window, in that order, each with its state (PROVISIONAL or GRADED), its grade (A, B, C, D, or PROVISIONAL below the observation minimum of 50), its metrics (onTimeHandoverRate, lateAckRate, rejectRate, expiryRate, promiseKeptRate, feedFreshnessP95Minutes, observations) and computedAt, omitted before the first recompute. Read-only; an unknown node fails with not-found and a malformed node id with validation-failed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "description": "the node whose scorecards to read, e.g. N-0042; both the 7-day and the 30-day window are returned"
+          }
+        },
+        "required": [
+          "nodeId"
+        ],
+        "additionalProperties": false
+      },
+      "name": "get_scorecard",
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nodeId": {
+            "type": "string"
+          },
+          "scorecards": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "scorecardId": {
+                  "type": "string"
+                },
+                "nodeId": {
+                  "type": "string"
+                },
+                "window": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "grade": {
+                  "type": "string"
+                },
+                "metrics": {
+                  "type": "object",
+                  "properties": {
+                    "onTimeHandoverRate": {
+                      "type": "number"
+                    },
+                    "lateAckRate": {
+                      "type": "number"
+                    },
+                    "rejectRate": {
+                      "type": "number"
+                    },
+                    "expiryRate": {
+                      "type": "number"
+                    },
+                    "promiseKeptRate": {
+                      "type": "number"
+                    },
+                    "feedFreshnessP95Minutes": {
+                      "type": "integer"
+                    },
+                    "observations": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "onTimeHandoverRate",
+                    "lateAckRate",
+                    "rejectRate",
+                    "expiryRate",
+                    "promiseKeptRate",
+                    "feedFreshnessP95Minutes",
+                    "observations"
+                  ],
+                  "additionalProperties": false
+                },
+                "computedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "scorecardId",
+                "nodeId",
+                "window",
+                "state",
+                "grade",
+                "metrics"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "nodeId",
+          "scorecards"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List the scorecards whose current grade matches, ordered by scorecardId ascending, one page at a time: grade is required (A, B, C, D or PROVISIONAL), the window filter (7d or 30d), the page size (1..500, default 100) and the cursor are optional. Pass the returned nextCursor as after to get the next page; it is absent on the last page. Read-only; a bad grade, window or limit fails with validation-failed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": "string",
+            "description": "the current grade to list: A, B, C, D or PROVISIONAL (required)"
+          },
+          "window": {
+            "type": "string",
+            "description": "optional window filter, 7d or 30d; omitted means both windows"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "optional page size, 1..500; omitted or 0 means the default page size of 100"
+          },
+          "after": {
+            "type": "string",
+            "description": "the optional cursor returned as nextCursor by the previous page; omitted means the first page"
+          }
+        },
+        "required": [
+          "grade"
+        ],
+        "additionalProperties": false
+      },
+      "name": "list_scorecards_by_grade",
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "scorecardId": {
+                  "type": "string"
+                },
+                "nodeId": {
+                  "type": "string"
+                },
+                "window": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "grade": {
+                  "type": "string"
+                },
+                "metrics": {
+                  "type": "object",
+                  "properties": {
+                    "onTimeHandoverRate": {
+                      "type": "number"
+                    },
+                    "lateAckRate": {
+                      "type": "number"
+                    },
+                    "rejectRate": {
+                      "type": "number"
+                    },
+                    "expiryRate": {
+                      "type": "number"
+                    },
+                    "promiseKeptRate": {
+                      "type": "number"
+                    },
+                    "feedFreshnessP95Minutes": {
+                      "type": "integer"
+                    },
+                    "observations": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "onTimeHandoverRate",
+                    "lateAckRate",
+                    "rejectRate",
+                    "expiryRate",
+                    "promiseKeptRate",
+                    "feedFreshnessP95Minutes",
+                    "observations"
+                  ],
+                  "additionalProperties": false
+                },
+                "computedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "scorecardId",
+                "nodeId",
+                "window",
+                "state",
+                "grade",
+                "metrics"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "resources": [],
+  "resourceTemplates": [],
+  "prompts": []
+}

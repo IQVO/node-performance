@@ -1,0 +1,52 @@
+# node-performance 0.1.8 (v0.1.8, 8b3fb28) - System Assets & Interaction Standard v0.4
+apiVersion: warehouse/system-assets/v1
+application: application.yaml
+release:
+  version: 0.1.8
+  tag: v0.1.8
+  commit: 8b3fb284e7270b03130a7d2e9e84bbe39e937d83
+  chart: oci://ghcr.io/iqvo/node-performance:0.1.8
+  images:
+  - ghcr.io/iqvo/warehouse-infra/node-performance:8b3fb28-arm64
+  drift:
+  - MCP initialize serverInfo node-performance-mcp@'1.0.0' != release 0.1.8 (MC-5)
+  - MCP server negotiates 2025-11-25, fleet target is 2026-07-28
+  - served A2A Agent Card version '8b3fb28-arm64' != release 0.1.8 (SERVICE_VERSION is rendered from the
+    image tag)
+  - cluster runs chart 'node-performance-0.1.0', not the released chart node-performance-0.1.8
+assets:
+- id: node-performance/openapi
+  kind: openapi
+  path: openapi/openapi.yaml
+  spec:
+    name: openapi
+    version: 3.0.3
+  version: 0.1.0
+  exposure: kong
+- id: node-performance/asyncapi
+  kind: asyncapi
+  path: asyncapi/asyncapi.yaml
+  spec:
+    name: asyncapi
+    version: 3.0.0
+  version: 1.0.0
+  exposure: kafka
+- id: node-performance/mcp
+  kind: mcp
+  documents:
+    serverCard: mcp/server-card.json
+    primitives: mcp/primitives.json
+  spec:
+    name: mcp
+    version: '2025-11-25'
+    serverCard: sep-2127
+  version: 0.1.8
+  exposure: agent-router
+- id: node-performance/a2a
+  kind: a2a
+  path: a2a/agent-card.json
+  spec:
+    name: a2a
+    version: 1.0.0
+  version: 0.1.8
+  exposure: agent-router

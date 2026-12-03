@@ -157,7 +157,7 @@ func assertSeededReads(t *testing.T, session *sdk.ClientSession) {
 		if err != nil || res.IsError {
 			t.Fatalf("%s: err=%v res=%+v", name, err, res)
 		}
-		return res.StructuredContent.(map[string]any)
+		return plainJSON(res.StructuredContent.(map[string]any))
 	}
 
 	node := call("get_scorecard", map[string]any{"nodeId": "N-0042"})

@@ -113,6 +113,27 @@ func FreshURL(t testing.TB) string {
 	return url
 }
 
+// EmptyURL returns the DSN of a FRESH, EMPTY database (no migrations) on the
+// shared container: the analytical databases are separate from the OLTP one,
+// and their binaries run their own embedded migrations on it.
+func EmptyURL(t testing.TB) string {
+	t.Helper()
+	once.Do(start)
+	if errStart != nil {
+		t.Fatalf("start postgres container: %v", errStart)
+	}
+	ctx := context.Background()
+	name := fmt.Sprintf("e_%d", seq.Add(1))
+	if err := adminExec(ctx, `CREATE DATABASE `+name); err != nil {
+		t.Fatalf("create database %s: %v", name, err)
+	}
+	url, err := databaseURL(ctx, name)
+	if err != nil {
+		t.Fatalf("database url: %v", err)
+	}
+	return url
+}
+
 // Pool returns a connection pool on a FRESH migrated database, closed when
 // the test ends. It re-exports the outbound adapter's pool so an integration
 // test (cmd/mcp's, for one) can seed and inspect tables without importing

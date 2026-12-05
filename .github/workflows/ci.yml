@@ -197,7 +197,7 @@ jobs:
         run: go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0
       - name: Mutation testing (every domain package)
         run: |
-          for pkg in ./internal/domain/*/; do
+          for pkg in ./internal/domain/*/ ./internal/analytics/report/; do
             echo "== gremlins unleash ${pkg%/}"
             gremlins unleash "${pkg%/}" || exit 1
           done

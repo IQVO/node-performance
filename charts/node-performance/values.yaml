@@ -198,6 +198,58 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 
+# The analytics read side (ADR 0014), OFF by default: cmd/np-projector projects this context's own two topics
+# (retailnetwork.node-performance.events and .analytics) into a SEPARATE analytical Postgres and cmd/np-reports
+# serves the read-only GET /reports/scorecard-history, /grade-mix, /tier-eligibility, /threshold-breaches and
+# /freshness over it. Both binaries are in the same image. Unauthenticated like every other surface (fleet
+# decision); access control is the cluster boundary.
+analytics:
+  enabled: false
+  # false (default): two Deployments, <release>-projector and <release>-reports (the fleet's shape).
+  # true: ONE <release>-analytics Deployment with both containers: one pod, not two (warehouse-infra ADR 0012
+  # pattern, capacity step 3). Needs both replicaCounts at 1.
+  colocate: false
+  strategy: {}   # {} = k8s default (RollingUpdate); only used while colocated
+  # LOG_LEVEL of both analytics binaries.
+  logLevel: "info"
+  database:
+    # The projector's read-write analytical DSN (DIRECT Postgres, not PgBouncer: it also runs the migrations).
+    # No password in committed values.
+    projectorUrl: ""
+    # The reports reader's DSN: a read-only role where possible; falls back to projectorUrl when empty (local/dev).
+    reportsUrl: ""
+    # Name of an existing Secret holding ANALYTICS_DATABASE_URL (projector) and ANALYTICS_READER_DATABASE_URL
+    # (reports). Takes precedence over the URLs.
+    existingSecret: ""
+  projector:
+    replicaCount: 1
+    adminAddr: ":8091"                  # ADMIN_ADDR (/healthz, /readyz)
+    adminPort: 8091
+    # ANALYTICS_CONSUMER_GROUP: the projector's FIXED consumer group over both own topics.
+    consumerGroup: "node-performance-analytics"
+    resources:
+      limits: {cpu: 500m, memory: 256Mi}
+      requests: {cpu: 50m, memory: 64Mi}
+  reports:
+    replicaCount: 1
+    httpAddr: ":8092"                   # HTTP_ADDR
+    service:
+      type: ClusterIP
+      port: 80
+      targetPort: 8092
+    # Kong exposure: /api/node-performance/reports -> Service :80, prefix rewritten to /reports. Needs the
+    # Gateway parentRef from warehouse-infra.
+    route:
+      enabled: false
+      path: "/api/node-performance/reports"
+      parentRefs:
+        - name: ""
+          namespace: ""
+          sectionName: "http"
+    resources:
+      limits: {cpu: 500m, memory: 256Mi}
+      requests: {cpu: 50m, memory: 64Mi}
+
 # cmd/mcp (ADR 0007): the read-only MCP server (Streamable HTTP on /mcp). It
 # reads the service database through the existing queries and writes nothing:
 # no outbox relay, no consumer, no scheduler, no Kafka. No auth, by fleet

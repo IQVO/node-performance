@@ -1,0 +1,70 @@
+---
+id: get-scorecard-history-report
+title: "Scorecard history per node, window and UTC day"
+description: "Per node, window and UTC day, the LAST scorecard of the day (the aggregate keeps only the latest): grade, provisional, the five rates, feedFreshnessP95Minutes, observations, updates (scorecards raised that day), previousGrade and gradeChanged, so grade drift is visible. previousGrade is the grade of the row before in the same node and window, the newest one before the range included. rejectRate per node over time is the measure the stock-consequence work prices. The rates of a PROVISIONAL scorecard are reported as published and flagged provisional. A rate that is not a finite number is an explicit null. Days with no scorecard are omitted. The response carries the projection's freshness."
+sidebar_label: "Scorecard history per node, window and UTC day"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/rest/node-performance-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Scorecard history per node, window and UTC day"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/reports/scorecard-history"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Per node, window and UTC day, the LAST scorecard of the day (the aggregate keeps only the latest): grade, provisional, the five rates, feedFreshnessP95Minutes, observations, updates (scorecards raised that day), previousGrade and gradeChanged, so grade drift is visible. previousGrade is the grade of the row before in the same node and window, the newest one before the range included. rejectRate per node over time is the measure the stock-consequence work prices. The rates of a PROVISIONAL scorecard are reported as published and flagged provisional. A rate that is not a finite number is an explicit null. Days with no scorecard are omitted. The response carries the projection's freshness.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-scorecard-history-report.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-scorecard-history-report.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-scorecard-history-report.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

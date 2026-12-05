@@ -74,8 +74,9 @@ func gradeOn(rows []ScorecardDay, day time.Time) (string, bool) {
 }
 
 func mixRow(day time.Time, nodes int, counts map[string]int) MixRow {
-	by := make([]GradeCount, 0, len(Grades())+1)
-	for _, g := range append(Grades(), UnrecognisedValue()) {
+	grades := append(Grades(), UnrecognisedValue())
+	by := make([]GradeCount, 0, len(grades))
+	for _, g := range grades {
 		by = append(by, GradeCount{Grade: g, Nodes: counts[g]})
 	}
 	share := float64(counts["PROVISIONAL"]) / float64(nodes)

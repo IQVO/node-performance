@@ -207,7 +207,9 @@ func (l *consumeLoop) handleWithDeadLetter(ctx context.Context, p RetryPolicy, s
 				"error", sanitizeErr(err), "partition", msg.Partition, "offset", msg.Offset)
 			return l.publishDeadLetter(ctx, p, sleep, msg, err)
 		}
-		if attempt >= l.maxAttempts {
+		// maxAttempts == 0 means no bound: the analytics consumer retries a
+		// transient failure forever and has no dead-letter-after-N path.
+		if l.maxAttempts > 0 && attempt >= l.maxAttempts {
 			l.logger.ErrorContext(ctx, l.name+" handling failed after the maximum attempts; dead-lettering the message",
 				"error", sanitizeErr(err), "partition", msg.Partition, "offset", msg.Offset, "attempts", attempt)
 			return l.publishDeadLetter(ctx, p, sleep, msg, err)

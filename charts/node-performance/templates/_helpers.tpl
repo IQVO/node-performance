@@ -231,3 +231,56 @@ Empty string (annotation omitted) when none are enabled.
 {{- end -}}
 {{- join "," $names -}}
 {{- end -}}
+
+{{/*
+The analytics read side (ADR 0014). analytics.enabled renders it; analytics.colocate (the ADR 0012 pattern of
+agents.colocate, warehouse-infra capacity step 3) puts the projector and the reports container in ONE
+<release>-analytics pod instead of two Deployments, so the read side costs one pod, not two.
+*/}}
+{{- define "node-performance.analyticsEnabled" -}}
+{{- if (.Values.analytics | default dict).enabled }}true{{ end -}}
+{{- end }}
+
+{{/* "true" iff analytics is enabled AND colocated; else empty. */}}
+{{- define "node-performance.analyticsColocated" -}}
+{{- if and (.Values.analytics | default dict).enabled (.Values.analytics | default dict).colocate }}true{{ end -}}
+{{- end }}
+
+{{- define "node-performance.analyticsFullname" -}}
+{{- printf "%s-analytics" (include "node-performance.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "node-performance.projectorFullname" -}}
+{{- printf "%s-projector" (include "node-performance.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "node-performance.reportsFullname" -}}
+{{- printf "%s-reports" (include "node-performance.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{- define "node-performance.analyticsSecretName" -}}
+{{- default (printf "%s-analytics-db" (include "node-performance.fullname" .)) .Values.analytics.database.existingSecret }}
+{{- end }}
+
+{{/* SERVICE_VERSION of the analytics binaries: the image tag (appVersion when empty), like the api. */}}
+{{- define "node-performance.serviceVersion" -}}
+{{- .Values.image.tag | default .Chart.AppVersion }}
+{{- end }}
+
+{{/* The component label the reports Service selects: the shared pod when colocated, else the reports Deployment. */}}
+{{- define "node-performance.reportsComponent" -}}
+{{- ternary "analytics" "analytics-reports" (eq (include "node-performance.analyticsColocated" .) "true") }}
+{{- end }}
+
+{{/* Mandatory analytics values: the read side runs on a real analytical Postgres and Kafka only. */}}
+{{- define "node-performance.requireAnalytics" -}}
+{{- if and (not .Values.analytics.database.existingSecret) (not .Values.analytics.database.projectorUrl) }}
+{{- fail "analytics.database.existingSecret or analytics.database.projectorUrl is required: the projector writes the analytical Postgres" }}
+{{- end }}
+{{- if not .Values.kafka.brokers }}
+{{- fail "kafka.brokers is required: the projector consumes retailnetwork.node-performance.events and .analytics" }}
+{{- end }}
+{{- if and (include "node-performance.analyticsColocated" .) (or (ne (int .Values.analytics.projector.replicaCount) 1) (ne (int .Values.analytics.reports.replicaCount) 1)) }}
+{{- fail "analytics.colocate runs one pod: analytics.projector.replicaCount and analytics.reports.replicaCount must both be 1" }}
+{{- end }}
+{{- end }}

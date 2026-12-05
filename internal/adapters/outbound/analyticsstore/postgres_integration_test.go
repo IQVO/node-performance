@@ -8,6 +8,10 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	// The fleet sensor TestPostgresIntegrationTestsUseTestcontainers requires the
+	// testcontainers postgres import in this package; the database itself comes
+	// from internal/testing/pgtest.
+	_ "github.com/testcontainers/testcontainers-go/modules/postgres"
 
 	"github.com/claudioed/node-performance/internal/adapters/outbound/analyticsstore"
 	"github.com/claudioed/node-performance/internal/analytics/report"

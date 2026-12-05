@@ -60,7 +60,7 @@ rates in [0, 1], non-negative counts) turn a NaN or out-of-range figure into a c
 - `GET /reports/freshness` and the `freshness` block of every report: the CloudEvents time of the newest applied event
   and the lag against now (never negative; null before the first event).
 
-A figure with no defined value is an explicit `null`, never a zero and never omitted. The rates of a PROVISIONAL
+Only the documented query parameters are accepted (an unknown one is a 400 `unknown-query-parameter`; a bad range is `invalid-report-range`, a bad filter `invalid-parameter`; the problem `type` is the slug, as in the REST API of this service). A figure with no defined value is an explicit `null`, never a zero and never omitted. The rates of a PROVISIONAL
 scorecard are reported as published and flagged `provisional`. The pure region `internal/analytics/report` holds the
 vocabulary, the day-last and carry-forward arithmetic, the bounded node list, the NaN guard, range rules and the
 freshness lag; it imports no other internal package, is in the coverage scope and in the `make mutation` loop. SQL only
@@ -70,7 +70,8 @@ selects, picks the last row of a day and counts. One contract suite runs on the 
 
 `analytics.enabled` (default false) renders the read side; `analytics.colocate` (default false) runs both binaries as
 the two containers of ONE `<release>-analytics` Deployment (warehouse-infra ADR 0012 pattern; +1 pod instead of +2). The
-containers are defined once in `templates/_analytics.tpl`. With `analytics.enabled=false` the render is byte-identical to
+containers are defined once in `templates/_analytics.tpl`; the reports container carries the same 10 s `preStop` sleep
+as `cmd/mcp`, so Kong drops the pod IP before the listener closes. With `analytics.enabled=false` the render is byte-identical to
 today. Container port names are `admin` and `http`, as in asrs-control (the design text says `reports`; the pilot's name
 is kept so the fleet has one shape).
 

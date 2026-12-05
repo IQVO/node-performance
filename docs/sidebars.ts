@@ -29,6 +29,7 @@ const sidebars: SidebarsConfig = {
         'operations/observability',
         'operations/troubleshooting',
         'operations/before-first-release',
+        'operations/analytics-read-side',
       ],
     },
     {

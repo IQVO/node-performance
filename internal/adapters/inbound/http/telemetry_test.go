@@ -116,3 +116,19 @@ func TestRouterDoesNotLogProbes(t *testing.T) {
 		t.Errorf("probes were logged: %s", buf.String())
 	}
 }
+
+// /healthz must stay out of traces; /readyz (the readiness probe) does not.
+func TestRouterDoesNotTraceTheLivenessProbe(t *testing.T) {
+	recorder := recordSpans(t)
+	h := loggedRouter(t, &bytes.Buffer{})
+
+	get(h, "/healthz")
+	if spans := recorder.Ended(); len(spans) != 0 {
+		t.Fatalf("/healthz produced %d spans, want none: probes must stay out of traces", len(spans))
+	}
+
+	get(h, "/readyz")
+	if spans := recorder.Ended(); len(spans) == 0 {
+		t.Fatal("/readyz produced no spans: only /healthz is excluded from traces")
+	}
+}

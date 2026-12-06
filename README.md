@@ -233,7 +233,8 @@ Two tools, one per read: `get_scorecard(nodeId)` and
 the REST problem slug (`not-found`, `validation-failed`). It reads only: no
 Kafka, no consumers, no scheduler, no outbox — `DATABASE_URL` (plus the
 optional `MIGRATIONS_DATABASE_URL`) is its only dependency, and it runs the
-idempotent boot migrations like `cmd/api`.
+idempotent boot migrations like `cmd/api`. Both tools declare authority level
+L1 (`_meta["com.warehouse/authority"]`, ADR 0015).
 
 ### A2A agent (read-only)
 
@@ -247,7 +248,8 @@ goal-shaped read skills over the same use cases as REST and MCP:
 (`{grade, window?, limit?, after?}`); input is `{"skill","arguments"}` in the
 first message part, decoded strictly, and rejections are answered in-band as
 RFC 7807-shaped problems with the REST classes (404/422/500, plus 400 for a
-malformed request or unknown skill). Like `cmd/mcp` it reads only
+malformed request or unknown skill). Both skills carry the tag `authority:L1`
+(ADR 0015). Like `cmd/mcp` it reads only
 (`DATABASE_URL`, optional `MIGRATIONS_DATABASE_URL`): no Kafka, consumers,
 scheduler or outbox.
 
@@ -328,14 +330,15 @@ on pre-commit and `make check` on pre-push.
 
 ## Architecture Decision Records
 
-Index: [`docs/adr/index.md`](docs/adr/index.md) — 13 ADRs (0001–0013): the
+Index: [`docs/adr/index.md`](docs/adr/index.md) — 15 ADRs (0001–0015): the
 bounded context (0001), aggregates and invariants (0002), consumed contracts
 and local facts (0003), the CloudEvents catalogue (0004), the outbox relay
 (0005), the HTTP adapter, consumers and readiness (0006), the read-only MCP
 server (0007), the web console remote (0008), the inbound timeliness and
 accuracy metrics (0009), the fleet observability standard (0010), the
 read-only A2A agent (0011), the fleet REST API guideline (0012), fast-tier
-eligibility from the 7-day window (0013).
+eligibility from the 7-day window (0013), the analytics read side (0014),
+agent authority levels on every MCP tool and A2A skill (0015).
 
 ## License
 

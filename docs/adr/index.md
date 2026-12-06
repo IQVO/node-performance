@@ -28,3 +28,4 @@ The *Status* column is copied from each ADR's own `## Status` section.
 | [0012](./0012-adopt-the-fleet-rest-api-guideline.md) | Adopt the fleet REST API guideline | Accepted (2026-11-01) |
 | [0013](./0013-fast-tier-eligibility-from-the-7-day-window.md) | fast-tier eligibility from the 7-day window | Accepted (2026-11-09) |
 | [0014](./0014-analytics-read-side.md) | analytics read side: projector, reports and the first four reports | Proposed |
+| [0015](./0015-agent-authority-levels.md) | Agent authority levels on every MCP tool and A2A skill (AS-1) | Accepted (2026-12-06) |

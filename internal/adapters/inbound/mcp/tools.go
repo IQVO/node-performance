@@ -160,6 +160,7 @@ func (d Deps) registerTools(server *mcp.Server) {
 			"feedFreshnessP95Minutes, observations) and computedAt, omitted before the first recompute. Read-only; an " +
 			"unknown node fails with not-found and a malformed node id with validation-failed.",
 		Annotations: readOnly,
+		Meta:        authorityL1Meta(),
 	}, d.getScorecard)
 
 	addTool(server, &mcp.Tool{
@@ -169,6 +170,7 @@ func (d Deps) registerTools(server *mcp.Server) {
 			"(1..500, default 100) and the cursor are optional. Pass the returned nextCursor as after to get the next " +
 			"page; it is absent on the last page. Read-only; a bad grade, window or limit fails with validation-failed.",
 		Annotations: readOnly,
+		Meta:        authorityL1Meta(),
 	}, d.listScorecardsByGrade)
 }
 

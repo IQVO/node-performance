@@ -103,7 +103,7 @@ func Card(cfg Config) *a2a.AgentCard {
 				ID:          skillNodePerformance,
 				Name:        "How is this node performing",
 				Description: "Read both scorecards of one node by nodeId: the 7-day and the 30-day window, in that order, each with its state (PROVISIONAL or GRADED), its grade (A, B, C, D, or PROVISIONAL below the observation minimum of 50), its metrics (onTimeHandoverRate, lateAckRate, rejectRate, expiryRate, promiseKeptRate, feedFreshnessP95Minutes, observations) and computedAt, omitted before the first recompute. Answers a 404 problem for a node nothing was observed about and a 422 problem for a malformed nodeId. Persists nothing.",
-				Tags:        []string{agentName, "scorecard", "read"},
+				Tags:        []string{agentName, "scorecard", "read", "authority:L1"},
 				InputModes:  []string{mediaTypeJSON},
 				Examples: []string{
 					`{"skill":"node_performance","arguments":{"nodeId":"N-0042"}}`,
@@ -113,7 +113,7 @@ func Card(cfg Config) *a2a.AgentCard {
 				ID:          skillNodesByGrade,
 				Name:        "Which nodes sit at this grade",
 				Description: "List the scorecards whose current grade matches, ordered by scorecardId ascending, one page at a time: grade is required (A, B, C, D or PROVISIONAL); the window filter (7d or 30d), the page size (limit, 1..500, default 100) and the cursor are optional. Pass the returned nextCursor as after to get the next page; it is absent on the last page. Answers a 422 problem for a bad grade, window, limit or cursor. Persists nothing.",
-				Tags:        []string{agentName, "scorecard", "grade", "read"},
+				Tags:        []string{agentName, "scorecard", "grade", "read", "authority:L1"},
 				InputModes:  []string{mediaTypeJSON},
 				Examples: []string{
 					`{"skill":"nodes_by_grade","arguments":{"grade":"D"}}`,

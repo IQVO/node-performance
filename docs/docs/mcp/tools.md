@@ -25,13 +25,30 @@ The server identifies itself as `node-performance-mcp` (version `1.0.0`),
 protocol `2025-06-18`. The table below was produced by a real `initialize` +
 `tools/list` against the binary built from this branch.
 
-| Tool | Input | Annotations | Returns |
-| --- | --- | --- | --- |
-| `get_scorecard` | `nodeId` (string, required) | `readOnlyHint: true`, `idempotentHint: true`, `openWorldHint: false` | Both scorecards of the node, the 7-day then the 30-day one |
-| `list_scorecards_by_grade` | `grade` (string, required: `A`, `B`, `C`, `D`, `PROVISIONAL`); `window` (string, optional: `7d` or `30d`); `limit` (integer, optional: 1 to 500, default 100); `after` (string, optional: the previous page's `nextCursor`) | `readOnlyHint: true`, `idempotentHint: true`, `openWorldHint: false` | `{items, nextCursor?}` ordered by `scorecardId` ascending |
+| Tool | Input | Annotations | Authority | Returns |
+| --- | --- | --- | --- | --- |
+| `get_scorecard` | `nodeId` (string, required) | `readOnlyHint: true`, `idempotentHint: true`, `openWorldHint: false` | L1 | Both scorecards of the node, the 7-day then the 30-day one |
+| `list_scorecards_by_grade` | `grade` (string, required: `A`, `B`, `C`, `D`, `PROVISIONAL`); `window` (string, optional: `7d` or `30d`); `limit` (integer, optional: 1 to 500, default 100); `after` (string, optional: the previous page's `nextCursor`) | `readOnlyHint: true`, `idempotentHint: true`, `openWorldHint: false` | L1 | `{items, nextCursor?}` ordered by `scorecardId` ascending |
 
 Both tools set `additionalProperties: false` on input and output. There is no
 write tool: every tool is read-only.
+
+## Authority levels
+
+Every tool declares its Agentic Standard v2 authority level in `tools/list`
+as `_meta: {"com.warehouse/authority": "L1"}`
+([ADR 0015](/docs/adr/0015-agent-authority-levels)): both are **L1**, they read
+graded facts and change nothing. The two A2A skills carry the same level as the
+skill tag `authority:L1`:
+
+| A2A skill | Same use case as | Authority tag |
+| --- | --- | --- |
+| `node_performance` | `get_scorecard` | `authority:L1` |
+| `nodes_by_grade` | `list_scorecards_by_grade` | `authority:L1` |
+
+The level is a declaration for agent callers (L1 needs no confirmation), not
+access control. `TestEveryAgentToolDeclaresAuthority` (one per adapter) fails
+the build on a tool or skill without exactly one valid level.
 
 ## `get_scorecard`
 

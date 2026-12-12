@@ -23,7 +23,7 @@ associated with any company (`README.md` disclaimer). Every variable is in
 
 Three binaries, one chart (`charts/node-performance/`), three independent Deployments:
 
-| Binary | Role | Port | Chart switch | Kong route (kind cluster) |
+| Binary | Role | Port | Chart switch | Kong route (k3s cluster) |
 | --- | --- | --- | --- | --- |
 | `cmd/api` | REST, six consumers, recompute scheduler, outbox relay (ONE process) | 8080 (Service 80) | always on | `/api/node-performance` (prefix stripped) |
 | `cmd/mcp` | read-only MCP, Streamable HTTP on `/mcp` and `/` | 8090 | `mcp.enabled` (off by default) | `/api/mcp/node-performance` (rewritten to `/mcp`) |

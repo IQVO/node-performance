@@ -11,7 +11,7 @@ description: "The two read-only MCP tools of the Node Performance server: input 
 `cmd/mcp` is a separate, read-only deployable ([ADR 0007](/docs/adr/0007-mcp-server-adoption)).
 It speaks MCP over **Streamable HTTP only** (no stdio, no SSE) on `MCP_ADDR`
 (default `:8090`), served at `/mcp` and at `/`, plus an open `GET /healthz`. In
-the kind cluster it sits behind Kong at `/api/mcp/node-performance`. It is
+the k3s cluster it sits behind Kong at `/api/mcp/node-performance`. It is
 **unauthenticated**, like REST and A2A: access control is the in-cluster
 ClusterIP boundary.
 

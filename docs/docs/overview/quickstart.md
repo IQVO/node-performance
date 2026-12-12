@@ -27,7 +27,7 @@ this branch against a throwaway Postgres 16 and a throwaway single-node Kafka.
 | lefthook | optional | `lefthook install` wires `fmt-check`, `vet`, `lint` at pre-commit and `make check` at pre-push |
 
 The fleet runs **one** Kafka broker (in-cluster, reachable from the host at
-`localhost:9092` through the kind cluster); the docker-compose Kafka is retired
+`localhost:9092` through the k3s cluster); the docker-compose Kafka is retired
 and this repository has no compose file. The service needs Postgres **and**
 Kafka to boot and to be ready: there is no in-memory mode
 ([ADR 0006](/docs/adr/0006-http-adapter-consumers-and-readiness)).

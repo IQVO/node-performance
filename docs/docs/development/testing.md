@@ -62,7 +62,8 @@ of `make check-all`.
   trace-header storage.
 - `internal/adapters/inbound/kafka/*_integration_test.go` and
   `internal/adapters/outbound/kafka/relay_integration_test.go`: consumers, dead-lettering and the
-  relay sink against a real broker.
+  relay sink against a real broker. `topic_wait_integration_test.go` starts every consumer before its
+  topics exist on a private broker with auto-creation off (ADR 0016).
 
 Two fitness tests police them: `TestPostgresIntegrationTestsUseTestcontainers` and
 `TestKafkaIntegrationTestsUseTestcontainers` (no `os.Getenv("DATABASE_URL")` / `KAFKA_BROKERS`

@@ -29,3 +29,4 @@ The *Status* column is copied from each ADR's own `## Status` section.
 | [0013](./0013-fast-tier-eligibility-from-the-7-day-window.md) | fast-tier eligibility from the 7-day window | Accepted (2026-11-09) |
 | [0014](./0014-analytics-read-side.md) | analytics read side: projector, reports and the first four reports | Proposed |
 | [0015](./0015-agent-authority-levels.md) | Agent authority levels on every MCP tool and A2A skill (AS-1) | Accepted (2026-12-06) |
+| [0016](./0016-consumers-wait-for-their-topics-before-joining.md) | Every Kafka consumer (the six OLTP ones in `cmd/api`, the two-topic projector in `cmd/np-projector`) waits for ALL its topics to exist before building its reader and joining its group (kafka-go joins inside `NewReader`; a topic missing then is never picked up): metadata poll, 250 ms to 5 s backoff, no upper bound, clean cancel, never creates a topic, `/readyz` unchanged; red-first integration tests | Accepted (2026-12-13) |

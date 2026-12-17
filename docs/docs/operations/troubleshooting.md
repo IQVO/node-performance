@@ -131,13 +131,13 @@ operating view in the [Runbook](/docs/operations/runbook), the log messages in
 
 ### Messages produced to a topic are never applied
 
-- **Cause**: the consumer group has no assignment. Seen in a real run: a service started while the
-  topic did not yet hold messages kept an empty assignment, and an event produced afterwards was
-  not consumed until the service was restarted. A wrong `KAFKA_BROKERS` or a group id typo shows
-  the same way.
+- **Cause**: the consumer group has no assignment: a wrong `KAFKA_BROKERS`, or a group id typo. On a build
+  older than [ADR 0016](/docs/adr/0016-consumers-wait-for-their-topics-before-joining) the same symptom came from a
+  service started while the topic did not yet exist: the group joined against nothing and an event produced
+  afterwards was not consumed until the service was restarted. Current builds wait for the topic instead (next entry).
 - **Check**: `kafka-consumer-groups --describe --group <group id>` (members, partitions, lag);
   the startup lines `consumer configured` name each topic.
-- **Fix**: restart the pod; verify the group id matches the chart value.
+- **Fix**: correct the broker or group id and restart the pod; on a build older than ADR 0016, restart once the topic exists.
 
 ### Pod restarts: worker stopped
 
@@ -162,9 +162,15 @@ operating view in the [Runbook](/docs/operations/runbook), the log messages in
 
 ### A consumed topic does not exist yet
 
-- **Cause**: topics are auto-created by the first writer; a producer that has not written yet leaves
-  the topic absent. This is normal for a not-yet-integrated sibling and never makes `/readyz` fail.
-- **Check**: only fetch retries or an idle consumer in the logs.
+- **Symptom**: the INFO line `consumed topics do not exist yet; the consumer group has not joined`, repeated at
+  most every ~10 s, with the field `missing_topics`.
+- **Cause**: by design ([ADR 0016](/docs/adr/0016-consumers-wait-for-their-topics-before-joining)): topics are created by
+  the first writer, and a producer that has not written yet leaves the topic absent. The consumer waits (no upper bound,
+  no topic creation) and joins its group by itself once the topic exists, without a restart. The projector waits for
+  BOTH of its own topics. This is normal for a not-yet-integrated sibling and never makes `/readyz` fail.
+- **Check**: the log field `missing_topics`; `kafka-topics --list`.
+- **Fix**: none needed once the producer writes. A topic that never appears means the producer is not publishing or
+  `KAFKA_BROKERS` points at the wrong cluster.
 
 ## Outbox
 

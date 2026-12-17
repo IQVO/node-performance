@@ -141,7 +141,8 @@ Postgres is the only store: the service refuses to boot without `DATABASE_URL` a
 served from process memory. Kafka is the fleet's single broker; the service produces to
 `retailnetwork.node-performance.events` and `retailnetwork.node-performance.analytics`, consumes
 six topics and writes `<topic>.dlq` for failed messages. It never creates a topic through an admin
-API: the broker auto-creates each on first write, and `/readyz` does not wait for any topic.
+API: the broker auto-creates each on first write, each consumer waits for its topics to exist before joining
+its group ([ADR 0016](/docs/adr/0016-consumers-wait-for-their-topics-before-joining)), and `/readyz` does not wait for any topic.
 
 ## Rules enforced by `internal/architecture`
 

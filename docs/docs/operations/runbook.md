@@ -65,7 +65,8 @@ Inside the `api` process (`cmd/api/run.go`, `cmd/api/workers.go`):
   binary falls back to `DATABASE_URL`). Both DSNs reach the pod from the Secret
   `node-performance-db` via `secretKeyRef`.
 - **Kafka**: `KAFKA_BROKERS` (one broker platform-wide), used by the consumers, the relay and
-  the `/readyz` broker check. Topics are auto-created by the first writer; `/readyz` never asks
+  the `/readyz` broker check. Topics are auto-created by the first writer; a consumer waits for its topics before joining
+  its group ([ADR 0016](/docs/adr/0016-consumers-wait-for-their-topics-before-joining)) and `/readyz` never asks
   for topics.
 - Boot is resilient to a slow start: migrations and the Postgres ping retry 5 times (1+2+4+8s
   backoff, `internal/bootretry`); consumers and the relay dial lazily, so a broker that is down at

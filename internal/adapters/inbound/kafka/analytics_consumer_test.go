@@ -280,8 +280,11 @@ func TestAnalyticsConsumerCloseReleasesTheReaderAndTheDeadLetterWriter(t *testin
 func TestNewAnalyticsConsumerReadsBothTopicsUnderOneGroupAndNeverDials(t *testing.T) {
 	c := NewAnalyticsConsumer([]string{"localhost:1"}, "grp", &fakeProjection{}, nil)
 	defer func() { _ = c.Close() }()
-	if !reflect.DeepEqual(c.Topics, OwnTopics()) || c.Reader == nil || c.DLQ == nil {
-		t.Fatalf("consumer = %+v", c)
+	if !reflect.DeepEqual(c.Topics, OwnTopics()) || c.Reader != nil || c.lazy.built != nil || c.DLQ == nil {
+		t.Fatalf("consumer = %+v (a reader built here would join the group before the topic wait)", c)
+	}
+	if !reflect.DeepEqual(c.wait.topics, OwnTopics()) || !reflect.DeepEqual(c.lazy.cfg.GroupTopics, OwnTopics()) || c.lazy.cfg.GroupID != "grp" {
+		t.Fatalf("wait topics %v, lazy config %+v: want both own topics under grp", c.wait.topics, c.lazy.cfg)
 	}
 	cfg := analyticsReaderConfig([]string{"b:9092"}, "grp")
 	if cfg.GroupID != "grp" || cfg.Topic != "" || !reflect.DeepEqual(cfg.GroupTopics, OwnTopics()) || cfg.CommitInterval != 0 {

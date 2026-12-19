@@ -150,18 +150,13 @@ func TestBreachesProp(t *testing.T) {
 		if got := Breaches(prev, prev); len(got) != 0 {
 			t.Fatalf("Breaches(m, m) = %+v", got)
 		}
-		var names []MetricName
+		var got []refBreach
 		for _, b := range Breaches(prev, next) {
-			names = append(names, b.Metric)
+			got = append(got, refBreach{name: b.Metric, value: b.Value, bound: b.Threshold})
 		}
 		want := refBreaches(prev, next)
-		if len(names) != len(want) {
-			t.Fatalf("Breaches = %v, want %v", names, want)
-		}
-		for i := range want {
-			if names[i] != want[i] {
-				t.Fatalf("Breaches = %v, want %v", names, want)
-			}
+		if fmt.Sprint(got) != fmt.Sprint(want) {
+			t.Fatalf("Breaches = %v, want %v", got, want)
 		}
 		for _, back := range Breaches(next, prev) {
 			for _, b := range Breaches(prev, next) {

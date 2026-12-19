@@ -31,6 +31,9 @@ unleash:
     # ./internal/domain/<pkg>` each, the exact loop `make mutation` and the
     # mutation-fast CI job run), killed/lived/not-covered:
     #   scorecard 124/0/8  shared 31/0/0
+    # Re-measured 2026-12-19 after the wave-2 model-based tests (same loop, which also
+    # covers ./internal/analytics/report): scorecard 124/0/8, shared 31/0/0,
+    # report 59/0/0 (+1 TIMED OUT); see MUTATION.md.
     # efficacy is 100.00% in both. Mutator coverage is 100.00% for shared and 93.94%
     # for scorecard: its 8 NOT COVERED mutants all sit on the `case` expressions of
     # FastTierState.validate's tagless switch (eligibility.go:55,57,59,61), which Go's

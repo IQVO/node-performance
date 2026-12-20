@@ -84,11 +84,24 @@ broker of its own).
 
 ## Mutation tests
 
-`.gremlins.yaml` sets one worker, `timeout-coefficient: 30` and thresholds `efficacy: "95"`,
-`mutant-coverage: "95"` (strictly below the measured 100% of both domain packages, 31 of 31 killed
-in `shared`, 95 of 95 in `scorecard`). `make mutation` loops gremlins over every package under
-`internal/domain/*/`; `make mutation-full` runs the exhaustive `./internal/domain` pass that the
+`.gremlins.yaml` sets one worker, `timeout-coefficient: 30` and the plain-number thresholds
+`efficacy: 99` and `mutant-coverage: 93` (a quoted value would be read as 0 and never gate).
+Measured 2026-12-19: `shared` 31 killed, 0 lived (100 % / 100 %); `scorecard` 124 killed, 0 lived,
+8 not covered on the `case` expressions of a tagless switch (100 % efficacy, 93.94 % mutator
+coverage); `internal/analytics/report` 59 killed, 0 lived (`MUTATION.md`). `make mutation` and the
+CI `mutation-fast` job loop gremlins over every package under `internal/domain/*/`
+(`MUTATION_FAST_PKG`) and `internal/analytics/report` (`MUTATION_ANALYTICS_PKG`), one run each;
+`make mutation-full` runs the exhaustive `./internal/domain` pass that the
 scheduled `mutation` job uses.
+
+## Model-based tests
+
+`PBT.md` (section "Model-based coverage") classifies every domain package and lists its property tests, following
+the fleet rule `.claude/rules/fleet/property-and-fuzz-testing.md`. The model-based rapid tests
+(`TestScorecardModelProp`, `TestIntakeAndRecomputeServiceModelProp`) each run random command sequences against an
+independent model and check every return, error, event and invariant, with a `...Coverage` twin that fails when an
+action never ran; they are what `mutation-fast` measures. `make prop` runs every property test at 1000 checks per
+property (only the packages that import rapid).
 
 ## Fitness tests
 

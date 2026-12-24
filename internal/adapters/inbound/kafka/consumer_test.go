@@ -156,8 +156,11 @@ func TestNewConsumersWiresSixTopicsAndNeverDials(t *testing.T) {
 		t.Fatalf("%d consumers", len(consumers))
 	}
 	for i, c := range consumers {
-		if c.Topic != want[i] || len(c.Handlers) == 0 || c.DLQ == nil || c.Reader == nil {
-			t.Errorf("consumer %d = %+v", i, c)
+		if c.Topic != want[i] || len(c.Handlers) == 0 || c.DLQ == nil || c.Reader != nil || c.lazy.built != nil {
+			t.Errorf("consumer %d = %+v (a reader built here would join the group before the topic wait)", i, c)
+		}
+		if len(c.wait.topics) != 1 || c.wait.topics[0] != want[i] || c.lazy.cfg.Topic != want[i] || c.lazy.cfg.GroupID != "g"+string(rune('1'+i)) {
+			t.Errorf("consumer %d waits on %v, lazy config %+v: want its own topic and group", i, c.wait.topics, c.lazy.cfg)
 		}
 		if err := c.Close(); err != nil {
 			t.Errorf("close %s: %v", c.Name, err)

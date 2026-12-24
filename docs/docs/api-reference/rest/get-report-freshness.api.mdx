@@ -1,0 +1,60 @@
+---
+id: get-report-freshness
+title: "How far the analytics projection is behind"
+description: "asOf is the CloudEvents time of the newest event the projector applied; lagSeconds is now minus asOf, never negative. Both are null until the first event. One endpoint for every report: they all read the same projection."
+sidebar_label: "How far the analytics projection is behind"
+hide_title: true
+hide_table_of_contents: true
+api: eJzdV0tz2zYQ/is7uMSekpTiOJNEOTkZJ/W0E6dxkovHhxWwIhGTAIMFLasa/ffOgtTTdtNzL5KMBfb57X7rpYpYsppcqy/U+hBZ3WTKtxQwWu8ujJqokmIv+xCIK0fMKlP3eYuldelWTvfUtFFNVEj3VKYMsQ62FamaKOTLGViGWBG8r31nzu/IRYZoGwI/S+eO5sQRSCTpoA3+B+noA2Db1pbMW6ixvCLtnWHR5vwcGus6BtGfgaM7CuCoxGjvqIB3PlaAgcB1dQ2di7ZOimc2rA0VcOkIyJnWWxdh5oOchwX0gUzk/gKwriEQmvSasdn4Zr0rVKYCcesdE6vJUp2Mx/K1n4Cv1e6bZwyzdSrlvfYukovyLIWqU1ZHP1jeLhXrihqUX3HRkpooPxVFyfDPzgYyUj7JgcrUNkVSyDZIKaPtXUtXtmo4ButKlamZDw1K+QxGyqUoKlOSNJzWpCYxdHRY0f9UxaFuBXySAkxp5gNtK1Co1Z67W8dc10wpqEw11tmma9Rk/Ct/Pu1h4QmLQ83VapWpaKPoUofIXq1E+vKxIloXKTiscwrBh4QNQIf1IlqNNRiMOEUmmKGtBa0iNxTR1gM0a8Lbvgk0dkz/Uvo2+GlNzW+/hsC+i18+vIc3py9fwaBgsM/FAViSlnUSMsURY/cIYHpjDwGzb/TzYEtuAdddmQEVZQHOx3zmO2cyuMPamn5W9NnJwLp0mOsusA/gA+znV1yme2zaVKaNLrWt3aFfq00gW5HoLBOWNrpOx6crCUES86gS6zii049Z2AHOELU82KjeM7sNRW1fXQwCYAoCibV87fjL8Xjrm0IHnaP7lnQk098Fr3UXpIyrHqp0H8mx9U6G+FLd0kJNHp3OmbrDuqPtlF7dZKqhWPlhyKtMtRgrNVGj/gaPZjsTv/e4t9IFca+KsZ2MRrXXWFee4+T1+M1JUmvdzKd0DGF/8obgM4U0aZwmOPt8IQ5R4B5D4+J5MR76AXXqB4dNX3lDebvztEHrIlonvmQ7nvBkNCptrLppoX0zuvjr++Xo8LFaPeiY86uvIFYD6riZYoc2pwI9Muki3W/uhXV3x7kPtxkYCvaODMyCbwZhPghz4zVD4w3Vo/RZLLCp4WjQyNeHNm+KQBwzKLAsg3AacSb2ZYRJtYsEBz4GdAbQ/OhYMDJd9PMleOZ87a0hbRNC4OjjyTiDjy9eZHD+/PVxAQ8KUwY0xAMLik99MH6aym9ghjoyeFcv4Kjtgq5k4vlgKAgncyetjVpTG+VXoB89dsVJum9l/mTQor7FkhgqTFn10glYojQerMfUVWXbd4tMJlljmRhuqY0yJqbB35JLA4Rc9GEBMyLDa7Y5HtTBq9zgos8OvBinP+bWGT8v4AxY+0Aag4Ep1X6ektbHmHoGBuaBo5fjY9k1Pn+5/H5xdXH56ezPYbEIvovEab+Q3SCXlGTAHpx3BBFvRejgwlDT+khOL/I/aFHAHTnjg9TGyTZwZ+MCNNY1w8fzrzDaOMajpaT/wqzAutyHEp39u3cu+n58AA7anvFOQOLNWzBUW6lhPuQvJSLVKWffBW1dCUacjck6xMqydGXWrzzaO+4aSvi4Wqv+1sqCIHzuAbtYCRJ7wkrIZMvCZTC3sRrag59olQLOE3pT+p4iLTh6ihKP3643xA3x9Krk9HQ8TiBKxh0xHDVYC77J5MN5/rOjsNhyUG0bGw8pKYPO3To/d/3tvMWADUUKx9mW2uDodHx6/AjBwdHpyUnfnPtkIJAaZ4DQorMa0PGcwrZzA2nBLyVGRDcMfec3wTbYMkT/5HqxtsbHacFqPccG3c5A/d3PYYZhb33hne1U4D6lyjpzyPTL7bryf1/pBx6X8Tlqa7ROcpm4ZjmQ5PVAo0JCW5q8yZQwoYiXS9kGv4V6tZLjBCI1ub4RHg62X2Wvb1aZqggNhR32Pkvzc4ewH/xXsEfdH8+/qtXqH+ZD3sw=
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/rest/node-performance-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"How far the analytics projection is behind"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/reports/freshness"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+asOf is the CloudEvents time of the newest event the projector applied; lagSeconds is now minus asOf, never negative. Both are null until the first event. One endpoint for every report: they all read the same projection.
+
+<ParamsDetails>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-report-freshness.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-report-freshness.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

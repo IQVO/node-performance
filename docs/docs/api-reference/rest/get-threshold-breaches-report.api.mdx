@@ -1,0 +1,70 @@
+---
+id: get-threshold-breaches-report
+title: "Threshold breaches per metric and UTC day"
+description: "Per UTC day and metric, the NodeThresholdBreached count, the nodes affected, the five nodes with most breaches (ties by node id) and the breaches of the others, so the total is exact. A metric outside the asyncapi enum is counted as UNRECOGNISED. The breach carries no instant, so its day is the CloudEvents time."
+sidebar_label: "Threshold breaches per metric and UTC day"
+hide_title: true
+hide_table_of_contents: true
+api: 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
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/rest/node-performance-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Threshold breaches per metric and UTC day"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/reports/threshold-breaches"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Per UTC day and metric, the NodeThresholdBreached count, the nodes affected, the five nodes with most breaches (ties by node id) and the breaches of the others, so the total is exact. A metric outside the asyncapi enum is counted as UNRECOGNISED. The breach carries no instant, so its day is the CloudEvents time.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-threshold-breaches-report.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-threshold-breaches-report.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-threshold-breaches-report.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

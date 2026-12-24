@@ -1,0 +1,10 @@
+DROP INDEX IF EXISTS idx_analytics_processed_events_occurred_at;
+DROP INDEX IF EXISTS idx_threshold_breaches_breached_at;
+DROP INDEX IF EXISTS idx_tier_changes_node_tier;
+DROP INDEX IF EXISTS idx_tier_changes_changed_at;
+DROP INDEX IF EXISTS idx_scorecard_observations_node;
+DROP INDEX IF EXISTS idx_scorecard_observations_computed_at;
+DROP TABLE IF EXISTS threshold_breaches;
+DROP TABLE IF EXISTS tier_changes;
+DROP TABLE IF EXISTS scorecard_observations;
+DROP TABLE IF EXISTS analytics_processed_events;

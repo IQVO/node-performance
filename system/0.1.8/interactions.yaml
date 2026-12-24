@@ -1,0 +1,181 @@
+# node-performance 0.1.8 (v0.1.8, 8b3fb28) - System Assets & Interaction Standard v0.4
+# Interactions of node-performance (STANDARD.md Part B): every call this
+# context MAKES (technology + operation + business) and every event it
+# consumes (subscriptions).
+#
+# Outbound rest / mcp / a2a interactions: NONE. node-performance calls no
+# sibling context (CLAUDE.md: "calls no sibling"; facts reach it only as
+# CloudEvents on Kafka, ADR 0003). The only invocation technology it uses is
+# event.publish, through the transactional outbox drained by the always-on
+# relay of cmd/api, on retailnetwork.node-performance.events (integration) and
+# retailnetwork.node-performance.analytics (analytics only).
+#
+# Every published event is raised by ONE use case, Recompute, run by the
+# recompute scheduler of cmd/api (RECOMPUTE_INTERVAL, 1m; ADR 0002 A15). No REST
+# operation, MCP tool or A2A skill publishes anything: the REST operations
+# (getScorecard, listScorecardsByGrade), the MCP tools (get_scorecard,
+# list_scorecards_by_grade) and the A2A skills (node_performance,
+# nodes_by_grade) are read-only queries, so they are not triggers.
+#
+# Subscriptions: six consumed topics, fifteen event types, all applied by the
+# single use case Intake (one method per handled type; types with no effect are
+# acknowledged by Intake.Acknowledge, which only writes the inbox row).
+apiVersion: warehouse/interactions/v1
+application: application.yaml
+
+interactions:
+
+  # --- Recompute (scheduled): NodeScorecardUpdated
+  - id: recompute-publish-node-scorecard-updated
+    technology: event.publish
+    operation:
+      asset: node-performance/asyncapi
+      id: publishNodePerformanceEvents
+      effect: write
+      event: { channel: retailnetwork.node-performance.events, type: com.retailnetwork.partner.node-performance.scorecard.NodeScorecardUpdated }
+    business:
+      capability: performance.node-scorecard
+      process: scorecard-recompute
+      useCase: Recompute
+      triggers:
+        - { kind: schedule, ref: recompute scheduler, actor: system }
+      purpose: Announce that the 7d or 30d NodeScorecard of a node was recomputed and its grade, state or metrics changed (not while it stays PROVISIONAL).
+      criticality: best-effort
+      onFailure: outbox-retry
+
+  # --- Recompute (scheduled): NodeTierEligibilityChanged
+  - id: recompute-publish-node-tier-eligibility-changed
+    technology: event.publish
+    operation:
+      asset: node-performance/asyncapi
+      id: publishNodePerformanceEvents
+      effect: write
+      event: { channel: retailnetwork.node-performance.events, type: com.retailnetwork.partner.node-performance.scorecard.NodeTierEligibilityChanged }
+    business:
+      capability: performance.fast-tier-eligibility
+      process: fast-tier-eligibility
+      useCase: Recompute
+      triggers:
+        - { kind: schedule, ref: recompute scheduler, actor: system }
+      purpose: Announce that a node was suspended from, or reinstated to, the SAME_DAY and NEXT_DAY tiers when the eligibility flag of its 7d scorecard flips (one event per tier).
+      criticality: best-effort
+      onFailure: outbox-retry
+
+  # --- Recompute (scheduled): NodeThresholdBreached (analytics topic only)
+  - id: recompute-publish-node-threshold-breached-analytics
+    technology: event.publish
+    operation:
+      asset: node-performance/asyncapi
+      id: publishNodePerformanceAnalytics
+      effect: write
+      event: { channel: retailnetwork.node-performance.analytics, type: com.retailnetwork.partner.node-performance.scorecard.NodeThresholdBreached }
+    business:
+      capability: performance.threshold-alerting
+      process: threshold-alerting
+      useCase: Recompute
+      triggers:
+        - { kind: schedule, ref: recompute scheduler, actor: system }
+      purpose: Analytics-only fact that a metric of a GRADED scorecard moved to the unhealthy side of its alert threshold between two recomputes.
+      criticality: best-effort
+      onFailure: outbox-retry
+
+subscriptions:
+
+  - id: consume-vendor-connectivity-receive-vendor-connectivity-events
+    operation:
+      asset: vendor-connectivity/asyncapi
+      id: publishVendorConnectivityEvents
+      consumerOperation: receiveVendorConnectivityEvents
+      event:
+        channel: retailnetwork.vendor-connectivity.events
+        types:
+          - com.retailnetwork.partner.vendor-connectivity.vendoraccount.VendorOnboarded
+          - com.retailnetwork.partner.vendor-connectivity.purchaseorder.PurchaseOrderIssued
+          - com.retailnetwork.partner.vendor-connectivity.purchaseorder.PurchaseOrderAccepted
+          - com.retailnetwork.partner.vendor-connectivity.purchaseorder.PurchaseOrderRejected
+          - com.retailnetwork.partner.vendor-connectivity.purchaseorder.PurchaseOrderExpired
+          - com.retailnetwork.partner.vendor-connectivity.purchaseorder.VendorShipmentConfirmed
+          - com.retailnetwork.partner.vendor-connectivity.submission.SubmissionProcessed
+          - com.retailnetwork.partner.vendor-connectivity.inboundreceipt.InboundReceiptSubmitted
+    business:
+      capability: performance.node-scorecard
+      process: acknowledgement-and-inbound-observation
+      useCases: [Intake]
+      purpose: Keep PurchaseOrderFacts current and count acknowledgement (accepted, rejected, expired) observations on the node's scorecards; keep inbound receipts for the informational inbound metrics; VendorOnboarded and SubmissionProcessed only write the inbox row.
+
+  - id: consume-seller-inbound-receive-seller-inbound-events
+    operation:
+      asset: seller-inbound/asyncapi
+      id: publishSellerInboundEvents
+      consumerOperation: receiveSellerInboundEvents
+      event:
+        channel: retailnetwork.seller-inbound.events
+        types:
+          - com.retailnetwork.partner.seller-inbound.inboundshipment.InboundShipmentShipped
+    business:
+      capability: performance.node-scorecard
+      process: inbound-observation
+      useCases: [Intake]
+      purpose: Keep the shipped instant of each inbound shipment, to join it with the node's receipt for the informational inbound timeliness and accuracy metrics (ADR 0009).
+
+  - id: consume-shipping-and-tracking-receive-shipping-and-tracking-events
+    operation:
+      asset: shipping-and-tracking/asyncapi
+      id: publishShippingAndTrackingEvents
+      consumerOperation: receiveShippingAndTrackingEvents
+      event:
+        channel: retailnetwork.shipping-and-tracking.events
+        types:
+          - com.retailnetwork.logistics.shipping-and-tracking.journey.PackageHandedOver
+    business:
+      capability: performance.node-scorecard
+      process: handover-observation
+      useCases: [Intake]
+      purpose: Count a handover observation judged against the purchase order's requiredShipBy, for the on-time handover rate of the node.
+
+  - id: consume-delivery-promise-receive-delivery-promise-events
+    operation:
+      asset: delivery-promise/asyncapi
+      id: publishDeliveryPromiseEvents
+      consumerOperation: receiveDeliveryPromiseEvents
+      event:
+        channel: retailnetwork.delivery-promise.events
+        types:
+          - com.retailnetwork.commerce.delivery-promise.promise.PromiseKept
+          - com.retailnetwork.commerce.delivery-promise.promise.PromiseBroken
+    business:
+      capability: performance.node-scorecard
+      process: promise-observation
+      useCases: [Intake]
+      purpose: Count a kept-promise or (when node-attributable) broken-promise observation for the promise-kept rate of the node.
+
+  - id: consume-offer-availability-receive-offer-availability-events
+    operation:
+      asset: offer-availability/asyncapi
+      id: publishOfferAvailabilityEvents
+      consumerOperation: receiveOfferAvailabilityEvents
+      event:
+        channel: retailnetwork.offer-availability.events
+        types:
+          - com.retailnetwork.commerce.offer-availability.inventoryfeed.InventoryFeedApplied
+    business:
+      capability: performance.node-scorecard
+      process: inventory-feed-observation
+      useCases: [Intake]
+      purpose: Count a feed observation at appliedAt; feed freshness samples are the gaps between consecutive feeds of the node.
+
+  - id: consume-node-topology-receive-node-topology-events
+    operation:
+      asset: node-topology/asyncapi
+      id: publishNodeTopologyEvents
+      consumerOperation: receiveNodeTopologyEvents
+      event:
+        channel: retailnetwork.node-topology.events
+        types:
+          - com.retailnetwork.logistics.node-topology.node.NodeRegistered
+          - com.retailnetwork.logistics.node-topology.node.NodeOperationalProfileDeclared
+    business:
+      capability: performance.node-scorecard
+      process: node-declaration-acknowledgement
+      useCases: [Intake]
+      purpose: Record the event in the inbox only; a scorecard is built from observed facts, never from a node's declaration (ADR 0002, A4).

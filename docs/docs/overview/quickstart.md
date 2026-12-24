@@ -27,7 +27,7 @@ this branch against a throwaway Postgres 16 and a throwaway single-node Kafka.
 | lefthook | optional | `lefthook install` wires `fmt-check`, `vet`, `lint` at pre-commit and `make check` at pre-push |
 
 The fleet runs **one** Kafka broker (in-cluster, reachable from the host at
-`localhost:9092` through the kind cluster); the docker-compose Kafka is retired
+`localhost:9092` through the k3s cluster); the docker-compose Kafka is retired
 and this repository has no compose file. The service needs Postgres **and**
 Kafka to boot and to be ready: there is no in-memory mode
 ([ADR 0006](/docs/adr/0006-http-adapter-consumers-and-readiness)).
@@ -176,13 +176,12 @@ curl -s "127.0.0.1:18080/scorecards?grade=PROVISIONAL&window=30d&limit=10"
 {"items":[{"scorecardId":"node-0f3a91:30d","nodeId":"node-0f3a91","window":"30d","state":"PROVISIONAL","grade":"PROVISIONAL","metrics":{"onTimeHandoverRate":1,"lateAckRate":0,"rejectRate":0,"expiryRate":0,"promiseKeptRate":1,"feedFreshnessP95Minutes":0,"observations":1},"computedAt":"2026-10-31T22:25:08Z"}]}
 ```
 
-:::note A consumer that joined before the event existed
-In the captured run the first event was produced after the service had started
-on a broker that had never held the topic; the group stayed empty and the event
-was not applied until the service was restarted with the event already in the
-topic. In the fleet the producers write continuously, so this only shows on a
-fresh local broker: produce first, or restart the service. A consumed topic with
-no messages shows no error, only an idle consumer.
+:::note A consumer that starts before its topic exists
+On a fresh broker that has never held a consumed topic, every consumer waits: it logs
+`consumed topics do not exist yet; the consumer group has not joined` (field `missing_topics`) and joins its
+group once the topic appears, with no restart ([ADR 0016](/docs/adr/0016-consumers-wait-for-their-topics-before-joining)).
+Before that ADR the group joined against the missing topic and stayed silent until the service was restarted.
+A consumed topic with no messages shows no error, only an idle consumer.
 :::
 
 ### MCP and A2A

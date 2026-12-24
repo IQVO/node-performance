@@ -1,0 +1,70 @@
+---
+id: get-tier-eligibility-report
+title: "Fast-tier suspensions and reinstatements per UTC day"
+description: "Per UTC day and fast tier (SAME_DAY, NEXT_DAY), the suspensions (NodeTierEligibilityChanged with eligible = false) and the reinstatements, and, as of now whatever the range, the nodes known to the read side and per tier how many are eligible and ineligible (a node that never flipped is eligible: the asyncapi rule). Days with no flip are omitted."
+sidebar_label: "Fast-tier suspensions and reinstatements per UTC day"
+hide_title: true
+hide_table_of_contents: true
+api: eJztWF9v20YS/yqDfTkJR1GK47SJintwHScwmji+2CkaBMZlxB2JG5O77O7Sss7Qdy9ml6IoWbaSFD3ggL7IJjk785v/s3MnPM6cGH8S76ky1jtxlQhTkUWvjD6VYixm5C8V2ZNCzdREFcovIqlIxO2gwpnSgXZAt1RWXoyFXX2W5DKrKv4qxuKcLHy4PAaJC0AtYYrOg1dkoXdx9PbkPy+PPiZwdvLbJf/XT8DnBK52FWmnjHbQOzOStpAc56hnJGGufA4U3hcE/4IpFo76QQyzsaS08+ipJO1dwu8TQAdmCtrMYZ6jpxuykZY5RunaSHJwrc1cgzcNJ5TglKTAu+IzrEFu5lCiXgBaWuNgEqXbxx4GjuBz9KCDwGmhqookKNeeGgc56BY6w0qBrQvqp/ASFy5qqU04FSSZUnlPMhWJqNBiSZ4sO/NOaCxJjMXUmlIkQrH9f6/JLkQiLP1eK0tSjIOVtt30SlnnW0f1Pn78+HHw9u3g5csElM6K2qmbAIimWBceDl4wnYMJTY0l+OzN5xSOPJTGeXj6ww/xK+OAz/z7mS0ZqEQiXJZTiWJ8J/yiYrzOW6VnIhFTY0vkYJLoSSyXSauSN9+o0Bv8Fn28CWQfLo/734uQnXwqvxHlO10swOfKxRjpYWPCJwfPIcvRYsa+Tdj9mdHemqLzuoOfw2oReDwOv8TbN6RnPhfjJwfPNwysyH43+Dap14gmxuePY9lkdtRhIhJBui65Pq1qhEjEqkhwrfLKF8ws1iQuD2K5vGLErjLakWOBB6MR/9mUcxnSmU/B1HRyn4WyiUl7PoRVVagslLjhF8cn7+6rYiZfKPMbhvq0Sr4QsG1MNNa1Zu5YTm0ty0nE1JLLNblQgCvLJdiriD7w2R+BQdLXkDVYdpDquihwwvb0tqZlg/ZrCIM+a0K0FjlulKfS7bOTDKSNYWLFlyQDUVO25X2j8KGvsslODZZdQeuvSnuaBRil0qrkwBstN3DsoV2uA3K7Z5o5F4nW43tsEpoONzzXmGZHXHRo9qoQWXyngxrXrDpUKA7twz1YD1q8PbIXbYf9txn8wsdivPX6uDH6sptne5RG924qElHg7IIyo+UOBwSSfUE48KqkeymzXfSOC1PLkxseT4AP8GgSRhCakwtVXXsIpYhkCmd1Uaw6LlNNuWenrF4H7hqYrsvJluH24TnjgUbp2gEr+YDECCsVXXPHOvyqtfJjKRHnxGVw1+GuEn0EE5SxKkNP6RsslBzEmj0Ib8egjQcENnQSpwycep7KTALGQhnxom5HkX4CGLhOVcGELdt2gOrzQYT2uZn7QqOQhlwQ6fGaoFfrkIOD0CY7HB5pIZU1k4LKf+5vJZumeP/qGF4cPvsRGgYgyaMqXLqdq8xlZfJEcNmqd4RuFLavFZ83spgKXFHPEqB0lrIFBlNT8xQdjBcvAFNUBUkeq6JFs9o6Y9manLpWYzEga03s6rdYVkWclhpeYh0pu8p1VGRXOWh5HY4Ol6wCG2Ynk1DGdbZLQidMG61DyVqx7oi9H4WiE+LrWIlhq9zKHmtvjA9HozXO0N+hrJ0PkTWhNoSb1Hi2KzU2TdpcGjQWC68yLDghcIKOIDrlp/A9SmyuHgXhtQuvM6zdY1PP3yH7/x6yXVU6wXrafABHlkNi9X0F/NlGmKKGWtNtRZknGWnBZGGekSFSg3DfXNfDLfSaFmK8c0uQiBssalpvC3hmL8nnplk5hCst307EMFK4IQ8WA1r3D0YagEdhtWWUuffVeDgsTIZFbpwfPx+9OAjclZ7G+bjRnicnOCcburXOCI7OTxkXWRdDaZQ+SUdNWmAW0qJzwxtUnaMlKu1RacaSdJC48XA4Uz6vJ2lmyuHpv399N9w+LJb3Eufk4jLe8jDz7SSwLXPCEUgyENJtS2dXSe7nxl4nIMmqG5KxOcaPg+bjQJrMQWkkFcPwmy6wLKDXcHSftmVepZacTyDF2czSDD25hOXzGMBOT0NUuLh4Qfmldhwqk0UsM9Y4N1ihlZSpZq/z+mCUwOunTxM4efK8n8I9x8ws8iJmfbWNyphJcD9vkjLvwPAltFfVNsu58BkryTpQztWc4ZhlVHn+z9KXGMIMkm4rLkMJVJhd44wc5BisajghcIacf7CqVhe5qn5eJFzQSuV4N0SV52oxseaadKgjpL2xC5gSSbea2PoNO/hxsNp+ITwdhYe50tLMUzgClxlLGVoJEyrMPBgt6hhSB5rpDXrPRn3uK+fv3/16enH67uzoTQo/G5+DNbUnF1ZDvKgasEkScAa00RRmFgeo4VRSWRlPOlsMfqFFCjekpbHsG02ZVzfKLyDDonDw+uQShi0wN7yLl8clKD0wdoZa/TeC8yZWEcCG2z9cRyFG8xNIKtRNmJSi/YIhgp8GztQ2U3oG0oQuyNLjRuHo/DRs4xYcaK4uKcTHxYr1h4pnP56JDWDtc47E2LdCZDrluKXF1VlMD/dAqqRwEqI3mO+h3gW9hzpjP/bYqtN/Iit+ezgahSAKwjU56JVYcHwTTxLhfRwi162oUKXy250pgYdGzmTd4aB3ODrs7+hz0Ds8OOg3a8luT+CQGiVh6NUqA9RuTnaduZYyjl8KjRF1U/u1aZUtsXLgzYNTxkqa64dLSmWcL1F3CuordH4QNqndjS8D3Vzdho1rs8vbbv136/nl713zX7prbuYKruPDqkCl2amh6d01TftT09ZX24uNtn2VCO7MTHV3x0PqB1ssl/w6rhu5mUvl+HL6wMKx6+r/5b56p+JxyGmWfaupRvBC9euV+FM76kdQhd3jd2L6azbSj4Btd6R/GvAjW+jHjBXXXGvpV/xgVdySfLpaJiInlLzdamfbozBWdE7dWxdvDLavTy7FcvkHJPt/cw==
+sidebar_class_name: "get api-method"
+info_path: docs/api-reference/rest/node-performance-api
+custom_edit_url: null
+hide_send_button: true
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Fast-tier suspensions and reinstatements per UTC day"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/reports/tier-eligibility"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Per UTC day and fast tier (SAME_DAY, NEXT_DAY), the suspensions (NodeTierEligibilityChanged with eligible = false) and the reinstatements, and, as of now whatever the range, the nodes known to the read side and per tier how many are eligible and ineligible (a node that never flipped is eligible: the asyncapi rule). Days with no flip are omitted.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-tier-eligibility-report.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-tier-eligibility-report.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-tier-eligibility-report.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

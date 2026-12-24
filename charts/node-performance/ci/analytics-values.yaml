@@ -1,0 +1,32 @@
+# Used by `helm lint` / `ct lint`: the analytics read side (ADR 0014) switched on, colocated in one pod, with the
+# Kong reports route. Dummy values, no password; nothing here is ever dialled. test_analytics.py renders the other
+# layouts itself.
+database:
+  url: "postgres://u@example.invalid:5432/db"
+kafka:
+  brokers: "kafka.example.invalid:9092"
+config:
+  vendorConnectivityConsumerGroup: "node-performance-vendor-connectivity"
+  shippingAndTrackingConsumerGroup: "node-performance-shipping-and-tracking"
+  deliveryPromiseConsumerGroup: "node-performance-delivery-promise"
+  offerAvailabilityConsumerGroup: "node-performance-offer-availability"
+  nodeTopologyConsumerGroup: "node-performance-node-topology"
+  sellerInboundConsumerGroup: "node-performance-seller-inbound"
+gatewayApi:
+  enabled: true
+  parentRefs:
+    - name: warehouse-gateway
+      namespace: kong
+      sectionName: http
+analytics:
+  enabled: true
+  colocate: true
+  database:
+    existingSecret: node-performance-analytics-db
+  reports:
+    route:
+      enabled: true
+      parentRefs:
+        - name: warehouse-gateway
+          namespace: kong
+          sectionName: http

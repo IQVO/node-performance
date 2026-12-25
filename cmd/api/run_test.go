@@ -10,6 +10,12 @@ import (
 	"testing"
 	"time"
 
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/codes"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/sdk/trace/tracetest"
+	"go.opentelemetry.io/otel/trace/noop"
+
 	inboundhttp "github.com/claudioed/node-performance/internal/adapters/inbound/http"
 	"github.com/claudioed/node-performance/internal/application/ports"
 	"github.com/claudioed/node-performance/internal/application/usecases"
@@ -88,6 +94,20 @@ func TestTheSchedulerSkipsRoundsAnotherReplicaHoldsAndRunsUnderTheLease(t *testi
 	await(logger, w)
 	if !strings.Contains(logs.String(), "another replica holds the lease") {
 		t.Fatalf("a skipped round is logged:\n%s", logs.String())
+	}
+}
+
+func TestEachRecomputeRoundIsOneSpan(t *testing.T) {
+	recorder := tracetest.NewSpanRecorder()
+	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder)))
+	t.Cleanup(func() { otel.SetTracerProvider(noop.NewTracerProvider()) })
+	logger, _ := quiet()
+
+	runRecomputeRound(context.Background(), recomputeOver(&listDueStub{err: errors.New("database down")}), nil, logger)
+
+	spans := recorder.Ended()
+	if len(spans) != 1 || spans[0].Name() != "recompute scorecards" || spans[0].Status().Code != codes.Error {
+		t.Fatalf("spans = %v, want one errored round span", spans)
 	}
 }
 

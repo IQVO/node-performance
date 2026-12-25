@@ -72,6 +72,7 @@ func (c *Consumer) handleTraced(ctx context.Context, msg kafkago.Message) error 
 	if err != nil {
 		span.RecordError(err)
 		span.SetStatus(codes.Error, err.Error())
+		return spanError{error: err, sc: span.SpanContext()}
 	}
-	return err
+	return nil
 }

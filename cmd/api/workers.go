@@ -6,6 +6,9 @@ import (
 	"log/slog"
 	"time"
 
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/codes"
+
 	inboundkafka "github.com/claudioed/node-performance/internal/adapters/inbound/kafka"
 	outboundkafka "github.com/claudioed/node-performance/internal/adapters/outbound/kafka"
 	outboxrelay "github.com/claudioed/node-performance/internal/adapters/outbound/outbox"
@@ -96,21 +99,28 @@ func runRecomputeRound(ctx context.Context, recompute usecases.Recompute, lease 
 		case ctx.Err() != nil:
 			return
 		case err != nil:
-			logger.Error("recompute lease acquire failed", "error", sanitizeErr(err))
+			logger.ErrorContext(ctx, "recompute lease acquire failed", "error", sanitizeErr(err))
 			return
 		case !ok:
-			logger.Info("recompute round skipped, another replica holds the lease")
+			logger.InfoContext(ctx, "recompute round skipped, another replica holds the lease")
 			return
 		}
 		defer release()
 	}
+	// The round's span parents its queries and is the trace its events carry.
+	ctx, span := otel.Tracer("node-performance/cmd/api").Start(ctx, "recompute scorecards")
+	defer span.End()
 	res, err := recompute.Run(ctx)
+	if err != nil && ctx.Err() == nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, "recompute round failed")
+	}
 	switch {
 	case ctx.Err() != nil:
 	case err != nil:
-		logger.Error("recompute round failed", "error", sanitizeErr(err), "recomputed", res.Recomputed, "events", res.Events)
+		logger.ErrorContext(ctx, "recompute round failed", "error", sanitizeErr(err), "recomputed", res.Recomputed, "events", res.Events)
 	case res.Recomputed > 0 || res.Conflicts > 0:
-		logger.Info("recompute round", "recomputed", res.Recomputed, "events", res.Events, "conflicts", res.Conflicts)
+		logger.InfoContext(ctx, "recompute round", "recomputed", res.Recomputed, "events", res.Events, "conflicts", res.Conflicts)
 	}
 }
 

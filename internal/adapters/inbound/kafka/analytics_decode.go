@@ -50,7 +50,7 @@ type analyticsData struct {
 func toEvent(kind report.Kind, evt ce.Event) (report.Event, error) {
 	var d analyticsData
 	if err := evt.DataAs(&d); err != nil {
-		return report.Event{}, fmt.Errorf("decode %s %s data: %w", kind, sanitizeLog(evt.ID()), err)
+		return report.Event{}, fmt.Errorf("decode %s %s data: %w", kind, sanitizeLog(evt.ID()), dataError(evt.Data(), &analyticsData{}))
 	}
 	if want := d.NodeID + ":" + d.Window; d.NodeID == "" || evt.Subject() != want {
 		return report.Event{}, fmt.Errorf("%s %s: the aggregate id %q does not match the subject %q", kind, sanitizeLog(evt.ID()), sanitizeLog(d.NodeID+":"+d.Window), sanitizeLog(evt.Subject()))

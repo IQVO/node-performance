@@ -24,7 +24,7 @@ together. Everything on this page is on `develop`.
 | Inbound adapter | `internal/adapters/inbound/kafka` | The six consumers: CloudEvents decode, dispatch on the full `type` (`handlers.go`), retry with backoff, dead-letter topic `<topic>.dlq`, consumer span (`tracing.go`). |
 | Inbound adapter | `internal/adapters/inbound/mcp` | The two MCP tools over the read use cases. |
 | Inbound adapter | `internal/adapters/inbound/a2a` | The two A2A skills and the Agent Card. |
-| Inbound adapter | `internal/adapters/inbound/requestlog` | Access-log middleware shared by the REST, MCP and A2A routers. |
+| Inbound adapter | `internal/adapters/httpobs` | Access-log middleware shared by the REST, MCP and A2A routers. |
 | Kafka envelope | `internal/adapters/kafka/cloudevents` | The ONLY place a CloudEvents 1.0 envelope is built or decoded. `Repo = "node-performance"`, `Tier = "partner"`, `Context = "node-performance"`, `Source = "/retailnetwork/node-performance"`. |
 | Outbound adapter | `internal/adapters/outbound/postgres` | pgxpool repositories, reader, relay store, unit of work (`pgtx`), embedded migrations, trace-header stamping of outbox rows. |
 | Outbound adapter | `internal/adapters/outbound/outbox` | The relay loop that drains the outbox to a sink, with the attempt cap. |

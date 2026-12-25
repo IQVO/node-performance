@@ -156,8 +156,9 @@ func (c *AnalyticsConsumer) handleTraced(ctx context.Context, msg kafkago.Messag
 	if err != nil {
 		span.RecordError(err)
 		span.SetStatus(codes.Error, err.Error())
+		return spanError{error: err, sc: span.SpanContext()}
 	}
-	return err
+	return nil
 }
 
 func (c *AnalyticsConsumer) sourceTopic(msg kafkago.Message) string {
@@ -188,7 +189,7 @@ func (c *AnalyticsConsumer) Close() error {
 func (c *AnalyticsConsumer) HandleMessage(ctx context.Context, msg kafkago.Message) error {
 	evt, err := cloudevents.Decode(msg.Value)
 	if err != nil {
-		c.skipped(ctx, msg, err)
+		c.skipped(ctx, msg, errors.New("not a valid CloudEvent: "+describeDecodeError(err)))
 		return nil
 	}
 	kind, projected := projectedKinds()[evt.Type()]

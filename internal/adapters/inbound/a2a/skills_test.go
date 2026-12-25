@@ -501,6 +501,22 @@ func TestCardIsServedAndDialable(t *testing.T) {
 
 // One skill run yields one span named "a2a.skill <id>" carrying the a2a.skill
 // attribute; a problem answer marks it as an error, a success does not.
+// The skill id is client-chosen: it must not name a span.
+func TestUnknownSkillSpanNameIsBounded(t *testing.T) {
+	prev := otel.GetTracerProvider()
+	t.Cleanup(func() { otel.SetTracerProvider(prev) })
+	recorder := tracetest.NewSpanRecorder()
+	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder)))
+	w := newWire(t, depsOver(fixture()))
+
+	w.skill(t, "client-chosen-secret", nil)
+
+	spans := recorder.Ended()
+	if len(spans) != 1 || spans[0].Name() != "a2a.skill unknown" || strings.Contains(spans[0].Status().Description, "secret") {
+		t.Fatalf("spans = %v, want one bounded span", spans)
+	}
+}
+
 func TestEachSkillRunIsOneSpanWithTheSkillAttribute(t *testing.T) {
 	prev := otel.GetTracerProvider()
 	t.Cleanup(func() { otel.SetTracerProvider(prev) })

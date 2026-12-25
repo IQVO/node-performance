@@ -7,6 +7,10 @@ import (
 	"time"
 
 	kafkago "github.com/segmentio/kafka-go"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/codes"
+	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // DLQSuffix is appended to a consumed topic to name its dead-letter topic
@@ -89,5 +93,39 @@ func publishDeadLetter(ctx context.Context, w DeadLetterWriter, dlqTopic string,
 		kafkago.Header{Key: "x-dlq-error", Value: []byte(cause.Error())},
 		kafkago.Header{Key: "x-dlq-failed-at", Value: []byte(time.Now().UTC().Format(time.RFC3339))},
 	)
-	return writeDLQ(ctx, w, kafkago.Message{Topic: dlqTopic, Key: msg.Key, Value: msg.Value, Headers: headers}, dlqTopicReadyBackoff)
+	// The dead letter is a published message too: it gets its own producer span
+	// (a child of the failed consume span) and carries that span's context in
+	// place of the original traceparent.
+	ctx, span := otel.Tracer(consumerTracerName).Start(ctx, dlqTopic+" publish",
+		trace.WithSpanKind(trace.SpanKindProducer),
+		trace.WithAttributes(semconv.MessagingSystemKafka, semconv.MessagingDestinationName(dlqTopic), semconv.MessagingOperationName("publish")))
+	defer span.End()
+	otel.GetTextMapPropagator().Inject(ctx, dlqCarrier{headers: &headers})
+	err := writeDLQ(ctx, w, kafkago.Message{Topic: dlqTopic, Key: msg.Key, Value: msg.Value, Headers: headers}, dlqTopicReadyBackoff)
+	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, "publish failed")
+	}
+	return err
+}
+
+// dlqCarrier writes the trace context into a dead letter's own header slice,
+// replacing the values copied from the original message.
+type dlqCarrier struct{ headers *[]kafkago.Header }
+
+// Get returns the value of the first header with the given key, or "".
+func (c dlqCarrier) Get(key string) string { return headerCarrier{headers: *c.headers}.Get(key) }
+
+// Keys lists every header key present.
+func (c dlqCarrier) Keys() []string { return headerCarrier{headers: *c.headers}.Keys() }
+
+// Set replaces the first header with the given key, or appends one.
+func (c dlqCarrier) Set(key, value string) {
+	for i := range *c.headers {
+		if (*c.headers)[i].Key == key {
+			(*c.headers)[i].Value = []byte(value)
+			return
+		}
+	}
+	*c.headers = append(*c.headers, kafkago.Header{Key: key, Value: []byte(value)})
 }

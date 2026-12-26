@@ -52,6 +52,7 @@ func TestMCPAdapterDependencyRule(t *testing.T) {
 						Internal: []string{
 							"**.internal.adapters.inbound.mcp.**",
 							"**.internal.application.**",
+							"**.internal.errdesc",
 							"**.internal.domain.**",
 						},
 					},

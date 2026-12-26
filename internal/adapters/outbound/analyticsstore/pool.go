@@ -19,6 +19,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/claudioed/node-performance/internal/adapters/outbound/pgtrace"
+
 	"github.com/claudioed/node-performance/analytics"
 )
 
@@ -65,7 +67,7 @@ func newPool(ctx context.Context, databaseURL string, conns int32, timeout strin
 		return err
 	}
 	// Statement text only: bound argument values never reach a span.
-	cfg.ConnConfig.Tracer = otelpgx.NewTracer()
+	cfg.ConnConfig.Tracer = pgtrace.New()
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, err

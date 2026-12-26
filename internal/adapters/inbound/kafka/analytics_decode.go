@@ -53,7 +53,7 @@ func toEvent(kind report.Kind, evt ce.Event) (report.Event, error) {
 		return report.Event{}, fmt.Errorf("decode %s %s data: %w", kind, sanitizeLog(evt.ID()), dataError(evt.Data(), &analyticsData{}))
 	}
 	if want := d.NodeID + ":" + d.Window; d.NodeID == "" || evt.Subject() != want {
-		return report.Event{}, fmt.Errorf("%s %s: the aggregate id %q does not match the subject %q", kind, sanitizeLog(evt.ID()), sanitizeLog(d.NodeID+":"+d.Window), sanitizeLog(evt.Subject()))
+		return report.Event{}, fmt.Errorf("%s %s: the aggregate id does not match the subject", kind, sanitizeLog(evt.ID()))
 	}
 	e := report.Event{Kind: kind, EventID: evt.ID(), At: evt.Time().UTC(), NodeID: d.NodeID, Window: d.Window}
 	switch kind {

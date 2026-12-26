@@ -32,6 +32,8 @@ import (
 
 	"github.com/claudioed/node-performance/internal/adapters/kafka/cloudevents"
 	"github.com/claudioed/node-performance/internal/analytics/report"
+
+	"github.com/claudioed/node-performance/internal/errdesc"
 )
 
 const (
@@ -154,8 +156,9 @@ func (c *AnalyticsConsumer) handleTraced(ctx context.Context, msg kafkago.Messag
 	defer span.End()
 	err := c.HandleMessage(ctx, msg)
 	if err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, err.Error())
+		desc := errdesc.Safe(err)
+		span.RecordError(errors.New(desc))
+		span.SetStatus(codes.Error, desc)
 		return spanError{error: err, sc: span.SpanContext()}
 	}
 	return nil

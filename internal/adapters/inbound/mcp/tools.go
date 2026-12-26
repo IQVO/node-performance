@@ -144,6 +144,12 @@ func (d Deps) listScorecardsByGrade(ctx context.Context, in listScorecardsInput)
 
 // --- registry -----------------------------------------------------------------
 
+// The registered tool names.
+const (
+	toolGetScorecard          = "get_scorecard"
+	toolListScorecardsByGrade = "list_scorecards_by_grade"
+)
+
 // registerTools adds the two read-only tools, one per read operation of
 // apis/openapi.yaml. Every tool is annotated read-only, idempotent and
 // closed-world; TestToolSurface pins the set and fails the build on any

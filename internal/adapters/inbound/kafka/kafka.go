@@ -202,19 +202,20 @@ func (l *consumeLoop) handleWithDeadLetter(ctx context.Context, p RetryPolicy, s
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
+		msgCtx := withSpanOf(ctx, err)
 		if errors.Is(err, errPoison) {
-			l.logger.ErrorContext(ctx, l.name+" message can never be applied; dead-lettering it without retry",
+			l.logger.ErrorContext(msgCtx, l.name+" message can never be applied; dead-lettering it without retry",
 				"error", sanitizeErr(err), "partition", msg.Partition, "offset", msg.Offset)
-			return l.publishDeadLetter(ctx, p, sleep, msg, err)
+			return l.publishDeadLetter(msgCtx, p, sleep, msg, err)
 		}
 		// maxAttempts == 0 means no bound: the analytics consumer retries a
 		// transient failure forever and has no dead-letter-after-N path.
 		if l.maxAttempts > 0 && attempt >= l.maxAttempts {
-			l.logger.ErrorContext(ctx, l.name+" handling failed after the maximum attempts; dead-lettering the message",
+			l.logger.ErrorContext(msgCtx, l.name+" handling failed after the maximum attempts; dead-lettering the message",
 				"error", sanitizeErr(err), "partition", msg.Partition, "offset", msg.Offset, "attempts", attempt)
-			return l.publishDeadLetter(ctx, p, sleep, msg, err)
+			return l.publishDeadLetter(msgCtx, p, sleep, msg, err)
 		}
-		l.logger.ErrorContext(ctx, l.name+" handling failed; retrying the same message",
+		l.logger.ErrorContext(msgCtx, l.name+" handling failed; retrying the same message",
 			"error", sanitizeErr(err), "partition", msg.Partition, "offset", msg.Offset,
 			"attempt", attempt, "max_attempts", l.maxAttempts, "retry_in", delay)
 		if serr := sleep(ctx, delay); serr != nil {

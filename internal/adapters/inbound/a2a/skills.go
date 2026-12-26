@@ -10,6 +10,8 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/claudioed/node-performance/internal/errdesc"
+
 	"github.com/a2aproject/a2a-go/v2/a2a"
 	"github.com/a2aproject/a2a-go/v2/a2asrv"
 	"go.opentelemetry.io/otel"
@@ -69,13 +71,20 @@ func answer(ctx context.Context, deps Deps, ec *a2asrv.ExecutorContext) a2a.Even
 		return reply(ec, envelope{Skill: "", Problem: problem}, problem.summary())
 	}
 
-	ctx, span := otel.Tracer(tracerName).Start(ctx, "a2a.skill "+req.Skill)
+	// The skill id is client-chosen: only the known ones name a span.
+	skill := "unknown"
+	switch req.Skill {
+	case skillNodePerformance, skillNodesByGrade:
+		skill = req.Skill
+	}
+	ctx, span := otel.Tracer(tracerName).Start(ctx, "a2a.skill "+skill)
 	defer span.End()
-	span.SetAttributes(attribute.String("a2a.skill", req.Skill))
+	span.SetAttributes(attribute.String("a2a.skill", skill))
 
 	dto, problem := run(ctx, deps, req)
 	if problem != nil {
-		span.SetStatus(codes.Error, problem.Detail)
+		// The title is a fixed phrase; the detail may echo client text.
+		span.SetStatus(codes.Error, problem.Title)
 		return reply(ec, envelope{Skill: req.Skill, Problem: problem}, problem.summary())
 	}
 	return reply(ec, envelope{Skill: req.Skill, Data: dto}, dto.Summary())
@@ -171,7 +180,7 @@ func (d Deps) nodePerformance(ctx context.Context, rawArgs json.RawMessage) (nod
 	}
 	got, err := d.GetScorecard.GetScorecard(ctx, args.NodeID)
 	if err != nil {
-		return nodeScorecardsView{}, problemFromUseCase(err, args.NodeID)
+		return nodeScorecardsView{}, problemFromUseCase(ctx, err, args.NodeID)
 	}
 	return toNodeScorecards(got), nil
 }
@@ -188,7 +197,7 @@ func (d Deps) nodesByGrade(ctx context.Context, rawArgs json.RawMessage) (scorec
 		Grade: args.Grade, Window: args.Window, Limit: args.Limit, After: args.After,
 	})
 	if err != nil {
-		return scorecardPageView{}, "", problemFromUseCase(err, "")
+		return scorecardPageView{}, "", problemFromUseCase(ctx, err, "")
 	}
 	return toScorecardPage(page), args.Grade, nil
 }
@@ -205,14 +214,14 @@ func (d Deps) nodesByGrade(ctx context.Context, rawArgs json.RawMessage) (scorec
 // and are answered as RFC 7807-shaped problems; anything unrecognised is still
 // answered as a problem, so the calling agent always receives a structured,
 // machine-readable result.
-func problemFromUseCase(err error, nodeID string) *problem {
+func problemFromUseCase(ctx context.Context, err error, nodeID string) *problem {
 	switch {
 	case errors.Is(err, ports.ErrNotFound):
 		return &problem{Type: "not-found", Title: "Not found", Detail: fmt.Sprintf("no scorecard exists for node %q", nodeID), Status: http.StatusNotFound}
 	case errors.Is(err, shared.ErrValidation):
 		return &problem{Type: "validation-failed", Title: "Validation failed", Detail: err.Error(), Status: http.StatusUnprocessableEntity}
 	default:
-		slog.Error("a2a skill failed", "error", logReplacer.Replace(err.Error()))
+		slog.ErrorContext(ctx, "a2a skill failed", "error", logReplacer.Replace(errdesc.Safe(err)))
 		return &problem{Type: "internal-error", Title: "Internal server error", Detail: "the skill failed; see server logs (trace id in the response metadata)", Status: http.StatusInternalServerError}
 	}
 }

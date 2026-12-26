@@ -12,11 +12,14 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/exaring/otelpgx"
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres" // the postgres:// driver
 	"github.com/golang-migrate/migrate/v4/source/iofs"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/claudioed/node-performance/internal/adapters/outbound/pgtrace"
 
 	"github.com/claudioed/node-performance/analytics"
 )
@@ -63,7 +66,17 @@ func newPool(ctx context.Context, databaseURL string, conns int32, timeout strin
 		_, err := conn.Exec(ctx, "SET statement_timeout = '"+timeout+"'")
 		return err
 	}
-	return pgxpool.NewWithConfig(ctx, cfg)
+	// Statement text only: bound argument values never reach a span.
+	cfg.ConnConfig.Tracer = pgtrace.New()
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	if err := otelpgx.RecordStats(pool); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("analyticsstore: record pool stats: %w", err)
+	}
+	return pool, nil
 }
 
 // RunMigrations applies every pending embedded analytical migration against

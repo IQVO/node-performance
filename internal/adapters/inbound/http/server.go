@@ -6,12 +6,11 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
-	"github.com/riandyrn/otelchi"
-	otelchimetric "github.com/riandyrn/otelchi/metric"
+	"github.com/claudioed/node-performance/internal/errdesc"
 
-	"github.com/claudioed/node-performance/internal/adapters/inbound/requestlog"
+	"github.com/go-chi/chi/v5"
+
+	"github.com/claudioed/node-performance/internal/adapters/httpobs"
 )
 
 // DefaultServiceName names the server spans and the HTTP metrics when the
@@ -52,24 +51,8 @@ func NewRouter(s *Server) (http.Handler, error) {
 		serviceName = DefaultServiceName
 	}
 	r := chi.NewRouter()
-	r.Use(middleware.RequestID)
-	// Probe endpoints (/healthz) fire every few seconds per pod; excluding them
-	// from otelchi spans and the otelchimetric RED histogram keeps dashboards and
-	// traces free of health-check noise.
-	r.Use(otelchi.Middleware(serviceName, otelchi.WithChiRoutes(r),
-		otelchi.WithFilter(func(r *http.Request) bool { return r.URL.Path != "/healthz" })))
-	requestDuration := otelchimetric.NewServerRequestDuration(otelchimetric.NewBaseConfig(serviceName))
-	r.Use(func(next http.Handler) http.Handler {
-		instrumented := requestDuration(next)
-		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-			if req.URL.Path == "/healthz" {
-				next.ServeHTTP(w, req)
-				return
-			}
-			instrumented.ServeHTTP(w, req)
-		})
-	})
-	r.Use(requestlog.RequestLogger(s.Logger), recoverer, rejectNUL)
+	httpobs.UseObservability(r, serviceName, s.Logger, recoverer)
+	r.Use(rejectNUL)
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 		writeProblem(w, r, routeNotFound, "no route matches "+r.Method+" "+r.URL.EscapedPath())
 	})
@@ -90,10 +73,18 @@ func recoverer(next http.Handler) http.Handler {
 				if p == http.ErrAbortHandler { //nolint:errorlint // the sentinel is compared by identity on purpose
 					panic(p)
 				}
-				slog.ErrorContext(r.Context(), "panic in handler", "panic", logReplacer.Replace(fmt.Sprint(p)), "method", logReplacer.Replace(r.Method), "path", sanitizeLog(r.URL.Path))
+				slog.ErrorContext(r.Context(), "panic in handler", "panic", logReplacer.Replace(panicText(p)), "method", logReplacer.Replace(r.Method), "path", sanitizeLog(r.URL.Path))
 				writeProblem(w, r, internalProblem, "an unexpected error occurred")
 			}
 		}()
 		next.ServeHTTP(w, r)
 	})
+}
+
+// panicText describes a recovered value for the log; an error keeps no values.
+func panicText(v any) string {
+	if err, ok := v.(error); ok {
+		return errdesc.Safe(err)
+	}
+	return fmt.Sprint(v)
 }

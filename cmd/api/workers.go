@@ -6,6 +6,11 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/claudioed/node-performance/internal/errdesc"
+
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/codes"
+
 	inboundkafka "github.com/claudioed/node-performance/internal/adapters/inbound/kafka"
 	outboundkafka "github.com/claudioed/node-performance/internal/adapters/outbound/kafka"
 	outboxrelay "github.com/claudioed/node-performance/internal/adapters/outbound/outbox"
@@ -27,7 +32,7 @@ func start(ctx context.Context, logger *slog.Logger, name string, loop func(cont
 		defer close(w.done)
 		logger.Info("worker running", "worker", name)
 		if err := loop(ctx); !errors.Is(err, context.Canceled) {
-			logger.Error("worker stopped", "worker", name, "error", err)
+			logger.Error("worker stopped", "worker", name, "error", errdesc.Safe(err))
 		}
 	}()
 	return w
@@ -46,7 +51,7 @@ func startConsumers(ctx context.Context, cfg config, intake usecases.Intake, log
 	return workers, func() {
 		for _, c := range consumers {
 			if err := c.Close(); err != nil {
-				logger.Error("consumer close failed", "consumer", c.Name, "error", err)
+				logger.Error("consumer close failed", "consumer", c.Name, "error", errdesc.Safe(err))
 			}
 		}
 	}
@@ -96,21 +101,28 @@ func runRecomputeRound(ctx context.Context, recompute usecases.Recompute, lease 
 		case ctx.Err() != nil:
 			return
 		case err != nil:
-			logger.Error("recompute lease acquire failed", "error", sanitizeErr(err))
+			logger.ErrorContext(ctx, "recompute lease acquire failed", "error", sanitizeErr(err))
 			return
 		case !ok:
-			logger.Info("recompute round skipped, another replica holds the lease")
+			logger.InfoContext(ctx, "recompute round skipped, another replica holds the lease")
 			return
 		}
 		defer release()
 	}
+	// The round's span parents its queries and is the trace its events carry.
+	ctx, span := otel.Tracer("node-performance/cmd/api").Start(ctx, "recompute scorecards")
+	defer span.End()
 	res, err := recompute.Run(ctx)
+	if err != nil && ctx.Err() == nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, "recompute round failed")
+	}
 	switch {
 	case ctx.Err() != nil:
 	case err != nil:
-		logger.Error("recompute round failed", "error", sanitizeErr(err), "recomputed", res.Recomputed, "events", res.Events)
+		logger.ErrorContext(ctx, "recompute round failed", "error", sanitizeErr(err), "recomputed", res.Recomputed, "events", res.Events)
 	case res.Recomputed > 0 || res.Conflicts > 0:
-		logger.Info("recompute round", "recomputed", res.Recomputed, "events", res.Events, "conflicts", res.Conflicts)
+		logger.InfoContext(ctx, "recompute round", "recomputed", res.Recomputed, "events", res.Events, "conflicts", res.Conflicts)
 	}
 }
 
@@ -127,7 +139,7 @@ func startOutboxRelay(ctx context.Context, store outboxrelay.Store, cfg config, 
 	return start(ctx, logger, "outbox relay", func(ctx context.Context) error {
 		defer func() {
 			if err := sink.Close(); err != nil {
-				logger.Error("kafka relay sink close failed", "error", err)
+				logger.Error("kafka relay sink close failed", "error", errdesc.Safe(err))
 			}
 		}()
 		logger.Info("outbox relay configured", "interval", cfg.relayInterval, "max_attempts", cfg.maxAttempts,

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	segmentio "github.com/segmentio/kafka-go"
+	"go.opentelemetry.io/otel/trace"
 
 	"github.com/claudioed/node-performance/internal/application/outbox"
 )
@@ -48,8 +49,10 @@ func (s *RelaySink) Send(ctx context.Context, msgs ...outbox.Message) error {
 		return nil
 	}
 	out := make([]segmentio.Message, len(msgs))
+	spans := make([]trace.Span, 0, len(msgs))
 	for i, m := range msgs {
 		if m.Topic == "" {
+			endProducerSpans(spans, nil)
 			return fmt.Errorf("kafka relay sink: message %d (%s) has no topic", i, m.EventType)
 		}
 		headers := make([]segmentio.Header, len(m.Headers))
@@ -57,8 +60,11 @@ func (s *RelaySink) Send(ctx context.Context, msgs ...outbox.Message) error {
 			headers[j] = segmentio.Header{Key: h.Key, Value: []byte(h.Value)}
 		}
 		out[i] = segmentio.Message{Topic: m.Topic, Key: m.Key, Value: m.Value, Headers: headers}
+		spans = append(spans, startProducerSpan(ctx, &out[i]))
 	}
-	if err := s.writer.WriteMessages(ctx, out...); err != nil {
+	err := s.writer.WriteMessages(ctx, out...)
+	endProducerSpans(spans, err)
+	if err != nil {
 		return fmt.Errorf("kafka relay sink: write %d message(s): %w", len(out), err)
 	}
 	return nil

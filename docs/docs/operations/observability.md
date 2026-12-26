@@ -56,15 +56,19 @@ There is no consumer-lag, outbox-backlog or DLQ instrument. Use the SQL and log 
 
 | Span | Kind | Where | Notes |
 | --- | --- | --- | --- |
-| `<METHOD> <route pattern>` (for example `GET /scorecards/{nodeId}`) | server | `otelchi` middleware in the `api`, `mcp` and `a2a` routers | named after the chi route pattern, never the raw path |
+| `<METHOD> <route pattern>` (for example `GET /scorecards/{nodeId}`) | server | `otelchi` middleware in every binary's router (`internal/adapters/httpobs`) | named after the chi route pattern, never the raw path |; `/healthz` and `/readyz` have no span |
+| `<topic> publish` | producer | outbox relay and dead-letter writes | relay spans are parented to the stored `traceparent` |
+| `mcp.tool <name>` | internal | `internal/adapters/inbound/mcp/tracing.go` | unregistered names are `unknown` |
+| `recompute scorecards` | internal | `cmd/api` scheduler | one per round |
+| pgx query spans | client | otelpgx on both pools | statement text, never argument values |
 | `<topic> process` (for example `retailnetwork.delivery-promise.events process`) | consumer | `internal/adapters/inbound/kafka/tracing.go` | attributes `messaging.system=kafka`, `messaging.destination.name`, `messaging.operation.name=process`; parented to the `traceparent` of the message when present, otherwise a new trace; handler errors are recorded on the span |
-| `a2a.skill <skill>` | internal | `internal/adapters/inbound/a2a/skills.go` | attribute `a2a.skill`; status Error with the problem detail when the skill answered a problem |
+| `a2a.skill <skill>` | internal | `internal/adapters/inbound/a2a/skills.go` | attribute `a2a.skill`; status Error with the problem title when the skill answered a problem; unknown skill ids are `unknown` |
 
 Trace continuity across Kafka: when a span is active while events are appended to the outbox
 (an event applied by a consumer span), the `traceparent`/`tracestate` headers are stored with
 the outbox row and published as ordinary Kafka headers
 (`internal/adapters/outbound/postgres/outbox_trace.go`); the CloudEvents attributes and body
-are untouched. Events appended by the recompute scheduler carry no span context.
+are untouched. Events appended by the recompute scheduler carry the round's span context.
 
 ## Logs
 
@@ -72,7 +76,7 @@ JSON on stdout, one object per line (`log/slog` JSON handler wrapped by
 `telemetry.WithTraceContext`). Every record written with a span-carrying context also has
 `trace_id` and `span_id`. Standard keys: `time`, `level`, `msg`.
 
-Access log (REST, MCP and A2A routers, `internal/adapters/inbound/requestlog`), message
+Access log (REST, MCP and A2A routers, `internal/adapters/httpobs`), message
 `http request`: `method`, `route` (the matched pattern, `unmatched` for anything else),
 `status`, `duration_ms`, `bytes`, `request_id`. A 5xx is logged at ERROR, a 4xx at WARN,
 everything else at INFO; `/healthz` and `/readyz` are not logged. Real line:

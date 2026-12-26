@@ -32,6 +32,8 @@ import (
 
 	"github.com/claudioed/node-performance/internal/adapters/kafka/cloudevents"
 	"github.com/claudioed/node-performance/internal/analytics/report"
+
+	"github.com/claudioed/node-performance/internal/errdesc"
 )
 
 const (
@@ -154,10 +156,12 @@ func (c *AnalyticsConsumer) handleTraced(ctx context.Context, msg kafkago.Messag
 	defer span.End()
 	err := c.HandleMessage(ctx, msg)
 	if err != nil {
-		span.RecordError(err)
-		span.SetStatus(codes.Error, err.Error())
+		desc := errdesc.Safe(err)
+		span.RecordError(errors.New(desc))
+		span.SetStatus(codes.Error, desc)
+		return spanError{error: err, sc: span.SpanContext()}
 	}
-	return err
+	return nil
 }
 
 func (c *AnalyticsConsumer) sourceTopic(msg kafkago.Message) string {
@@ -188,7 +192,7 @@ func (c *AnalyticsConsumer) Close() error {
 func (c *AnalyticsConsumer) HandleMessage(ctx context.Context, msg kafkago.Message) error {
 	evt, err := cloudevents.Decode(msg.Value)
 	if err != nil {
-		c.skipped(ctx, msg, err)
+		c.skipped(ctx, msg, errors.New("not a valid CloudEvent: "+describeDecodeError(err)))
 		return nil
 	}
 	kind, projected := projectedKinds()[evt.Type()]

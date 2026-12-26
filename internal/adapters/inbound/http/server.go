@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/claudioed/node-performance/internal/errdesc"
+
 	"github.com/go-chi/chi/v5"
 
 	"github.com/claudioed/node-performance/internal/adapters/httpobs"
@@ -71,10 +73,18 @@ func recoverer(next http.Handler) http.Handler {
 				if p == http.ErrAbortHandler { //nolint:errorlint // the sentinel is compared by identity on purpose
 					panic(p)
 				}
-				slog.ErrorContext(r.Context(), "panic in handler", "panic", logReplacer.Replace(fmt.Sprint(p)), "method", logReplacer.Replace(r.Method), "path", sanitizeLog(r.URL.Path))
+				slog.ErrorContext(r.Context(), "panic in handler", "panic", logReplacer.Replace(panicText(p)), "method", logReplacer.Replace(r.Method), "path", sanitizeLog(r.URL.Path))
 				writeProblem(w, r, internalProblem, "an unexpected error occurred")
 			}
 		}()
 		next.ServeHTTP(w, r)
 	})
+}
+
+// panicText describes a recovered value for the log; an error keeps no values.
+func panicText(v any) string {
+	if err, ok := v.(error); ok {
+		return errdesc.Safe(err)
+	}
+	return fmt.Sprint(v)
 }

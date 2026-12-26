@@ -4,6 +4,8 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/claudioed/node-performance/internal/errdesc"
+
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/metric"
 )
@@ -32,7 +34,7 @@ func RegisterFastTierGauge(count func(context.Context) (int, error)) error {
 			n, err := count(ctx)
 			if err != nil {
 				// No data point this time: a zero would read as "nobody is suspended".
-				slog.WarnContext(ctx, "count nodes suspended from the fast tiers", "error", err)
+				slog.WarnContext(ctx, "count nodes suspended from the fast tiers", "error", errdesc.Safe(err))
 				return nil
 			}
 			o.Observe(int64(n))

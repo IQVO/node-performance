@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/claudioed/node-performance/internal/errdesc"
+
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/codes"
 
@@ -30,7 +32,7 @@ func start(ctx context.Context, logger *slog.Logger, name string, loop func(cont
 		defer close(w.done)
 		logger.Info("worker running", "worker", name)
 		if err := loop(ctx); !errors.Is(err, context.Canceled) {
-			logger.Error("worker stopped", "worker", name, "error", err)
+			logger.Error("worker stopped", "worker", name, "error", errdesc.Safe(err))
 		}
 	}()
 	return w
@@ -49,7 +51,7 @@ func startConsumers(ctx context.Context, cfg config, intake usecases.Intake, log
 	return workers, func() {
 		for _, c := range consumers {
 			if err := c.Close(); err != nil {
-				logger.Error("consumer close failed", "consumer", c.Name, "error", err)
+				logger.Error("consumer close failed", "consumer", c.Name, "error", errdesc.Safe(err))
 			}
 		}
 	}
@@ -137,7 +139,7 @@ func startOutboxRelay(ctx context.Context, store outboxrelay.Store, cfg config, 
 	return start(ctx, logger, "outbox relay", func(ctx context.Context) error {
 		defer func() {
 			if err := sink.Close(); err != nil {
-				logger.Error("kafka relay sink close failed", "error", err)
+				logger.Error("kafka relay sink close failed", "error", errdesc.Safe(err))
 			}
 		}()
 		logger.Info("outbox relay configured", "interval", cfg.relayInterval, "max_attempts", cfg.maxAttempts,

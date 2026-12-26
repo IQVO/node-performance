@@ -31,6 +31,7 @@ func TestA2AAdapterDependencyRule(t *testing.T) {
 						Internal: []string{
 							"**.internal.adapters.inbound.a2a.**",
 							"**.internal.application.**",
+							"**.internal.errdesc",
 							"**.internal.domain.**",
 						},
 					},

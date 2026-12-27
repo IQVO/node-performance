@@ -12,13 +12,16 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
 	ce "github.com/cloudevents/sdk-go/v2/event"
 
+	inboundhttp "github.com/claudioed/node-performance/internal/adapters/inbound/http"
 	inboundkafka "github.com/claudioed/node-performance/internal/adapters/inbound/kafka"
 	"github.com/claudioed/node-performance/internal/adapters/kafka/cloudevents"
 	outboundkafka "github.com/claudioed/node-performance/internal/adapters/outbound/kafka"
@@ -162,14 +165,26 @@ func TestPromisesOnKafkaBecomeAGradedScorecardOverRESTAndKafka(t *testing.T) {
 }
 
 // Kept last on purpose: it stops the shared broker for the rest of the binary.
+//
+// It drives the production readiness gate and router without run(): there, a
+// consumer that loses its broker ends the process (serveUntilSignal), which can
+// close the listener before /readyz is ever polled.
 func TestReadinessGoesAwayWhenKafkaIsGone(t *testing.T) {
-	base, stop := boot(t)
-	defer stop()
+	gate := newReadiness(func(context.Context) error { return nil }, kafkatest.Brokers(t))
+	handler, err := inboundhttp.NewRouter(buildServer(adapters{}, gate, slog.Default(), "itest"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(handler)
+	defer srv.Close()
+	if got := status(srv.URL + "/readyz"); got != http.StatusOK {
+		t.Fatalf("/readyz = %d with the broker up", got)
+	}
 	kafkatest.Stop(t)
 	waitFor(t, 60*time.Second, "/readyz to turn 503 once Kafka is gone", func() bool {
-		return status(base+"/readyz") == http.StatusServiceUnavailable
+		return status(srv.URL+"/readyz") == http.StatusServiceUnavailable
 	})
-	if status(base+"/healthz") != http.StatusOK {
+	if status(srv.URL+"/healthz") != http.StatusOK {
 		t.Fatal("liveness does not depend on Kafka")
 	}
 }
